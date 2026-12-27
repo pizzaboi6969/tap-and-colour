@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Doodle Dots</title>
-<meta name="claude:search" content="Doodle Dots is a drawing and colouring game for young children. A start screen with a Play button leads to a scrolling menu of 33 pictures: animals such as a turtle, cat, lion and owl, vehicles, food, a page of fruits, a page of shapes and more. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds, sparkles, praise pop-ups and confetti. Also known as a dot tracing and coloring book app.">
+<meta name="claude:search" content="Doodle Dots is a drawing and colouring game for young children. A start screen with a Play button leads to a scrolling menu of 33 pictures: animals such as a turtle, cat, lion and owl, vehicles, food, a page of fruits, a page of shapes and more. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds, praise pop-ups and confetti. Also known as a dot tracing and coloring book app.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Doodle Dots"><meta name="theme-color" content="#38b6ee">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap">
@@ -111,7 +111,6 @@ svg .d{fill:#1b1b2b;pointer-events:none}
 /* the dashes inside the part to colour fade in and out */
 .fade{animation:fade 1.1s ease-in-out infinite alternate}@keyframes fade{from{opacity:.08}to{opacity:1}}
 .bit{position:fixed;width:14px;height:14px;border-radius:4px;pointer-events:none;z-index:9}
-.spark{position:fixed;pointer-events:none;z-index:9}
 #yay{position:fixed;left:50%;top:40%;z-index:9;pointer-events:none;opacity:0;font-size:min(15vw,13vh,84px);line-height:1;white-space:nowrap;color:#ffd91f;-webkit-text-stroke:.17em var(--ink);paint-order:stroke fill}
 #ask{position:fixed;inset:0;background:#1b1b2bb0;display:grid;place-items:center;z-index:10}
 #ask div{background:#fff;border-radius:28px;padding:26px;text-align:center;width:min(320px,88vw)}
@@ -162,25 +161,25 @@ const rub=v=>{if(!ac)return;if(!hiss){const b=ac.createBuffer(1,ac.sampleRate,ac
  const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=2600;hiss=ac.createGain();hiss.gain.value=0;s.connect(f).connect(hiss).connect(ac.destination);s.start()}
  hiss.gain.setTargetAtTime(st.mute?0:v,ac.currentTime,.04)};
 addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);
-// confetti thrown up from a point, then falling off the screen
-const confetti=(x,y,n,wide,high)=>{for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`background:${INK[i%9][1]};left:${x}px;top:${y}px;border-radius:${i%3?3:9}px`;document.body.append(b);
- const dx=(Math.random()-.5)*wide,up=-(.35+Math.random()*.65)*high,spin=(Math.random()-.5)*1400;
- b.animate([{transform:'translate(0,0) scale(.4)',easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${dx}px,${up}px) rotate(${spin*.4}deg)`,offset:.35,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${dx*1.25}px,${innerHeight-y+40}px) rotate(${spin}deg)`}],{duration:1500+Math.random()*1100,fill:'both'}).onfinish=()=>b.remove()}};
+// confetti: a quick pop outwards, then every piece flutters down slowly until it has left the screen
+const confetti=(x,y,n,size)=>{try{for(let i=0;i<n;i++){const b=document.createElement('i'),w=8+Math.random()*7;b.className='bit';
+ b.style.cssText=`background:${INK[i%9][1]};left:${x}px;top:${y}px;width:${w}px;height:${i%3?w*1.5:w}px;border-radius:${i%3?2:9}px`;document.body.append(b);
+ const a=Math.random()*6.283,d=Math.sqrt(.08+Math.random()*.92)*size,px=Math.cos(a)*d,py=Math.sin(a)*d*.8-size*.45,down=Math.max(200,innerHeight-y-py+40),
+  pop=380+Math.random()*120,fall=down/(95+Math.random()*75)*1000,all=pop+fall,sway=14+Math.random()*26,flip=(Math.random()<.5?-1:1)*(240+Math.random()*200),side=Math.random()<.5?-1:1,z=Math.random()*360;
+ const f=[{transform:`translate(0,0) rotate(${z}deg) scale(.2)`,offset:0,easing:'cubic-bezier(.05,.8,.3,1)'}],steps=Math.max(3,Math.round(fall/650));
+ for(let k=0;k<=steps;k++)f.push({transform:`translate(${px+(k?side*(k%2?1:-1)*sway:0)}px,${py+down*k/steps}px) rotate(${z+side*(k%2?28:-28)}deg) rotateX(${flip*k}deg) scale(1)`,offset:Math.min(1,(pop+fall*k/steps)/all),easing:k?'ease-in-out':'ease-in'});
+ b.animate(f,{duration:all,fill:'both'}).onfinish=()=>b.remove()}}catch{}}; // an effect must never stop the game
 const party=()=>{[523,659,784,1047].forEach((f,i)=>note(f,.12+i*.13,.25));const w=innerWidth,h=innerHeight;
- confetti(w/2,h*.55,60,w*1.2,h*.6);setTimeout(()=>confetti(w*.1,h*.7,35,w,h*.75),350);setTimeout(()=>confetti(w*.9,h*.7,35,w,h*.75),650)};
+ const m=Math.min(w,h);
+ confetti(w/2,h*.42,70,m*.55);setTimeout(()=>confetti(w*.2,h*.35,45,m*.4),450);setTimeout(()=>confetti(w*.8,h*.35,45,m*.4),850)};
 
-// ---- Sparkles and praise
-const sparkle=(x,y,n,far)=>{for(let i=0;i<n;i++){const z=20+Math.random()*32,a=i/n*6.283+Math.random()*.5,d=far*(.45+Math.random()*.65),e=el('svg',{viewBox:'0 0 24 24',class:'spark'},document.body);
- el('path',{d:'M12 0Q13.500 10.500 24 12Q13.500 13.500 12 24Q10.500 13.500 0 12Q10.500 10.500 12 0Z',fill:['#ffd91f','#ff7fc0','#4fc6ff','#ff8a1f','#fff3a6'][i%5],stroke:'#1b1b2b','stroke-width':1.200},e);
- e.style.cssText=`width:${z}px;height:${z}px;left:${x-z/2}px;top:${y-z/2}px`;const to=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`;
- e.animate([{transform:'scale(0)',opacity:1},{transform:`${to} scale(1.200) rotate(90deg)`,opacity:1,offset:.5},{transform:`${to} translateY(18px) scale(0) rotate(200deg)`,opacity:1}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'}).onfinish=()=>e.remove()}
- [1319,1568,2093].forEach((f,i)=>note(f,.05+i*.07,.1))};
+// ---- Praise
 const PRAISE=['Good job!','Nice one!','Great!','Wow!','Super!','Well done!','Yay!','So pretty!','Lovely!'],FINAL=['You did it!','Amazing!','All done!','Beautiful!'];
 let said='';
 const praise=all=>{const w=(all?FINAL:PRAISE).filter(t=>t!==said),y=$('yay'),c=['#ffd91f','#ff7fc0','#8fd932','#4fc6ff','#ff8a1f'];said=w[Math.random()*w.length|0];y.textContent=said;y.style.color=c[Math.random()*5|0];
  const at=(k,t=0)=>`translate(-50%,calc(-50% + ${t}px)) scale(${k}) rotate(-4deg)`,big=all?1.120:1;y.getAnimations().forEach(a=>a.cancel());
- const far=innerHeight*(all?.3:.24);
- y.animate([{opacity:0,transform:at(.3,far*.35),easing:'cubic-bezier(.2,.9,.3,1)'},{opacity:1,transform:at(big*1.150,far*.12),offset:.14,easing:'ease-in-out'},{opacity:1,transform:at(big,0),offset:.26},{opacity:1,transform:at(big,-far*.3),offset:.5},{opacity:0,transform:at(big*.94,-far)}],{duration:all?2600:1700})};
+ const far=innerHeight*(all?.32:.28);
+ y.animate([{opacity:0,transform:at(.2,far*.2),easing:'cubic-bezier(.2,1.3,.4,1)'},{opacity:1,transform:at(big*1.180,0),offset:.07,easing:'ease-in-out'},{opacity:1,transform:at(big,0),offset:.13,easing:'linear'},{opacity:.95,transform:at(big,-far*.28),offset:.4},{opacity:0,transform:at(big,-far)}],{duration:all?4200:3200})};
 
 // ---- Geometry, all in the drawing's own 400 x 400 units
 let pic,phase,root,parts=[],probe;
@@ -301,11 +300,10 @@ const dab=(x,y,first)=>{[x,y]=keep(x,y);const f=finger;
  f.x=x;f.y=y;tool(x,y,Math.max(-8,Math.min(8,-dx)));
  const part=job.got/job.grid.length;if(part>=AUTO_DONE)finish();else if(part>=SHOW_CHECK&&$('ok').hidden){$('ok').hidden=false;note(700)}};
 const close=()=>{job.g.remove();job=null;stop();$('ok').hidden=true;$('tool').hidden=true};
-const finish=()=>{if(!job)return;const i=job.i,e=parts[i],q=root.getBoundingClientRect(),k=q.width/400,b=job.box,tick=$('ok').hidden?null:$('ok').getBoundingClientRect();
- sparkle(q.left+(b[0]+b[2])/2*k,q.top+(b[1]+b[3])/2*k,20,Math.max(90,Math.max(b[2]-b[0],b[3]-b[1])*k*.65));confetti(q.left+(b[0]+b[2])/2*k,q.top+(b[1]+b[3])/2*k,18,q.width*.9,q.height*.35);
- if(tick)sparkle(tick.left+tick.width/2,tick.top+tick.height/2,9,75);
+const finish=()=>{if(!job)return;const i=job.i,e=parts[i],q=root.getBoundingClientRect(),k=q.width/400,b=job.box;
+confetti(q.left+(b[0]+b[2])/2*k,q.top+(b[1]+b[3])/2*k,40,Math.max(120,q.width*.5));[1319,1568,2093].forEach((f,i)=>note(f,.05+i*.07,.1));
  st.fills[pic][i]=job.hex;st.order[pic].push(i);e.style.fill=job.hex;close();shade(e);save();e.classList.remove('pop');void e.getBoundingClientRect();e.classList.add('pop');note(620);note(830,.1);
- const all=BIG[pic].every(k=>st.fills[pic][k]);praise(all);if(all){party();for(const [t,x,y] of[[200,.2,.25],[500,.8,.35],[800,.3,.75],[1100,.75,.8]])setTimeout(()=>{if(phase==='colour')sparkle(q.left+q.width*x,q.top+q.height*y,12,90)},t)}const was=pic;setTimeout(()=>{if(pic===was&&phase==='colour'&&!job)next()},380)};
+ const all=BIG[pic].every(k=>st.fills[pic][k]);praise(all);if(all)party();const was=pic;setTimeout(()=>{if(pic===was&&phase==='colour'&&!job)next()},380)};
 
 
 $('play').addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,#tools,#tray'))return;e.preventDefault();
