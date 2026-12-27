@@ -341,6 +341,12 @@ $('sound').onclick=()=>{st.mute=!st.mute;mute();save();note(520)};
 addEventListener('resize',()=>{if(tr&&phase==='draw')tool(tr.x,tr.y);else if(job?.hex&&!finger)rest()});
 for(const x of['contextmenu','gesturestart','dblclick'])document.addEventListener(x,e=>e.preventDefault());
 $('deco').innerHTML=[0,1,2,3,5,6,7,8].map(i=>marker(INK[i][1])).join('');mute();title();
+// full screen: browsers only allow it after a tap, so the first tap on the start screen or picture menu asks for it
+// (and asks again there if he has left it)
+const full=()=>{const d=document,r=d.documentElement,go=r.requestFullscreen||r.webkitRequestFullscreen;
+ if(!go||d.fullscreenElement||d.webkitFullscreenElement||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone)return;
+ try{go.call(r,{navigationUI:'hide'})?.catch?.(()=>{})}catch{}};
+for(const i of['start','menu'])$(i).addEventListener('click',full);
 $('go').onclick=()=>{note(523);note(784,.12);menu()};$('back').onclick=()=>{note(400);title()};
 }
 </script></body></html>
