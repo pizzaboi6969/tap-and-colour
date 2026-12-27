@@ -1,0 +1,11 @@
+{
+ "name": "Doodle Dolls",
+ "short_name": "Doodle Dolls",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "background_color": "#ff8fc8",
+ "theme_color": "#ff8fc8",
+ "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]
+}
