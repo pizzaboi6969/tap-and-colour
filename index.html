@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tap and colour</title>
+<meta name="claude:search" content="A drawing and colouring game for young children. Choose one of ten pictures from a menu: turtle, fish, butterfly, rocket, car, cat, house, ice cream, flower or dinosaur. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds and confetti. Also known as a dot tracing and coloring book app.">
+<style>
+:root{color-scheme:light;--sky:#38b6ee;--ink:#1b1b2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#fff;color:var(--ink);font:800 20px/1.2 "Baloo 2","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+svg .s{fill:#fff;stroke:#1b1b2b;stroke-width:10;stroke-linejoin:round;stroke-linecap:round;pointer-events:all}
+svg .l{fill:none;stroke:#1b1b2b;stroke-width:10;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+svg .d{fill:#1b1b2b;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#menu{height:100%;background:var(--sky);display:flex;flex-direction:column;align-items:center;--c:min(28vw,15vh);position:relative}
+#reset{flex:none;height:46px;padding:0 22px;border-radius:23px;background:#fff;border:3.500px solid var(--ink);font-size:17px;margin-top:10px}
+#menu h1{font-size:clamp(28px,5vh,46px);line-height:1.05;margin:3vh 16px 2vh;text-align:center}
+#cards{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px;padding:0 12px;max-width:760px}
+#cards button{width:var(--c);height:var(--c);background:#fff;border:6px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 7px 0 #1b7fb0}
+#cards button:active{transform:translateY(5px);box-shadow:0 2px 0 #1b7fb0}
+#cards svg{display:block;width:100%;height:100%;pointer-events:none}
+.todo .s,.todo .l{stroke:#66718a;stroke-width:10;stroke-dasharray:.1 18}.todo .d{fill:#7f8a9c}
+#deco{display:flex;justify-content:center;width:100%;height:10vh;margin-top:2vh;overflow:hidden}
+#deco svg{width:12.500%;max-width:74px;height:120px}
+@media(orientation:landscape) and (max-height:620px){#menu{--c:min(15vw,27vh)}#cards{max-width:calc(var(--c)*5 + 90px);gap:10px 14px}#deco{display:none}#reset{margin:6px 0 10px}#menu h1{margin:8px 16px 4px;font-size:26px}}
+</style>
+<section id="menu"><h1>Pick a picture</h1><div id="cards"></div><button id="reset">Reset all</button><div id="deco" aria-hidden="true"></div></section>
+<style>
+#play{height:100%;display:grid;grid-template:auto minmax(0,1fr) 78px clamp(104px,19vh,150px)/minmax(0,1fr);grid-template-areas:"tools" "paper" "slot" "tray"}
+#tools{grid-area:tools;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px 0;position:relative;z-index:3}
+#tools button{flex:none;width:50px;height:50px;border-radius:16px;background:#fff;border:3.500px solid var(--ink);display:grid;place-items:center}
+#tools button:active{transform:scale(.92)}
+#tools svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+#goal{width:104px;text-align:center;font-size:17px;text-transform:capitalize}
+#tools #goal svg{display:block;width:68px;height:68px;margin:auto;stroke:none}
+#area{grid-area:paper;display:grid;place-items:center;container-type:size;position:relative;z-index:2}
+#paper{width:min(100cqw - 16px,100cqh/1.2);aspect-ratio:400/480;touch-action:none}
+#paper svg{display:block;width:100%;height:100%;touch-action:none;overflow:visible}
+#paper .s{cursor:pointer}
+.pop{animation:pop .3s ease-out}@keyframes pop{0%{stroke-width:10}40%{stroke-width:20}100%{stroke-width:10}}
+#tool{position:absolute;left:0;top:0;width:84px;height:700px;margin:-2px 0 0 -42px;transform-origin:50% 2px;pointer-events:none;will-change:transform}
+#tool svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 2px;transition:transform .14s ease-out}
+#tool .body{transform:rotate(-24deg)}#tool .shade{transform:rotate(-7deg);fill:#1b1b2b;opacity:.09}
+/* lifted off the paper while he isn't pressing */
+#tool.up .body{transform:translate(26px,20px) rotate(-24deg)}#tool.up .shade{transform:translate(6px,46px) rotate(-7deg)}
+#tool.idle .body{animation:bob .9s ease-in-out infinite alternate}@keyframes bob{from{transform:translate(26px,20px) rotate(-24deg)}to{transform:translate(8px,6px) rotate(-24deg)}}
+#area,#slot{touch-action:none}
+</style>
+<section id="play" hidden>
+<div id="tools">
+<button id="home" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+<button id="again" aria-label="Start this picture again"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M8 2.500 7 7l4.500 1"/></svg></button>
+<div id="goal"></div>
+<button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3"/></svg></button>
+<button id="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d=""/></svg></button>
+</div>
+<div id="area"><div id="paper"></div><div id="tool" hidden></div></div>
+<style>
+#slot{grid-area:slot;display:grid;place-items:center;position:relative;z-index:4}
+#ok{width:104px;height:64px;border-radius:32px;background:#1fa04b;border:4px solid var(--ink);animation:okin .35s ease-out,beat .8s .35s ease-in-out infinite alternate}
+#ok svg{width:40px;height:40px;display:block;margin:auto;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes okin{from{transform:scale(0)}}@keyframes beat{to{transform:scale(1.08)}}
+#tray{grid-area:tray;position:relative;z-index:3;background:var(--sky);border-radius:28px 28px 0 0;padding:10px 16px 0;display:grid;overflow:hidden}
+#tray>*{align-self:center;justify-self:center}
+#hold{width:min(100%,340px);height:74px;border-radius:37px;background:#fff;border:4px solid var(--ink);touch-action:none;position:relative;overflow:hidden;margin-bottom:10px}
+#bar{position:absolute;inset:0;background:#ffd91f;transform:scaleX(0);transform-origin:0 50%}
+#hold span{position:relative;pointer-events:none}
+#menu2{width:min(100%,340px);height:74px;border-radius:37px;background:#ffd91f;border:4px solid var(--ink);margin-bottom:10px}
+#tray.off{visibility:hidden}
+#pens{display:flex;justify-content:center;gap:clamp(14px,5vw,26px);padding-bottom:10px}
+#pens button{width:min(25vw,96px,15vh);aspect-ratio:1;border:5px solid var(--ink);border-radius:20px;touch-action:none;animation:okin .3s ease-out backwards}
+#pens button:nth-child(2){animation-delay:.07s}#pens button:nth-child(3){animation-delay:.14s}
+#pens button:active{transform:scale(.9)}
+#pens.look{animation:look .4s}@keyframes look{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#play{touch-action:none}
+.glow{animation:glow .7s ease-in-out infinite alternate}@keyframes glow{from{opacity:.35}to{opacity:1}}
+.bit{position:fixed;width:14px;height:14px;border-radius:4px;pointer-events:none;z-index:9}
+#ask{position:fixed;inset:0;background:#1b1b2bb0;display:grid;place-items:center;z-index:10}
+#ask div{background:#fff;border-radius:28px;padding:26px;text-align:center;width:min(320px,88vw)}
+#ask p{margin:0 0 18px;font-size:24px}
+#ask button{width:110px;height:60px;border-radius:30px;margin:0 6px;background:#ffd91f;border:4px solid var(--ink)}#ask #yes{background:#fff}
+@media(orientation:landscape) and (max-height:620px){
+#play{grid-template:auto minmax(0,1fr) minmax(0,1.700fr)/minmax(0,1.150fr) minmax(0,1fr);grid-template-areas:"paper tools" "paper slot" "paper tray";padding-top:8px}
+#tray{border-radius:28px 0 0 0}#pens button{width:min(11vw,30vh)}}
+</style>
+<div id="slot"><button id="ok" aria-label="Finish this part" hidden><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></button></div>
+<div id="tray"><button id="hold"><i id="bar"></i><span>Hold to draw</span></button><button id="menu2">Pick another picture</button><div id="pens" aria-label="Colours"></div></div>
+</section>
+<div id="ask" hidden><div role="dialog" aria-label="Start again?"><p id="asking">Start again?</p><button id="yes">Yes</button><button id="no">No</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- Settings
+const DRAW_SECONDS=12;   // how long to hold until a drawing is traced
+const SHOW_CHECK=.8;     // part of a section coloured before the checkmark shows
+const REACH=75;           // how far the marker's tip sits above his finger, in screen pixels
+const AUTO_DONE=.97;     // part coloured that finishes the section by itself
+// ---- Drawing helpers: S = a section to colour, L = a line, D = a black dot, M = mirror left to right
+const S=d=>`<path class="s" d="${d}"/>`, C=(x,y,r)=>`<circle class="s" cx="${x}" cy="${y}" r="${r}"/>`,
+ E=(x,y,a,b,t=0)=>`<ellipse class="s" cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${t} ${x} ${y})"/>`,
+ R=(x,y,w,h,r=0)=>`<rect class="s" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,
+ L=d=>`<path class="l" d="${d}"/>`, D=(x,y,a=7,b=9)=>`<ellipse class="d" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`,
+ M=s=>`<g transform="translate(400 0) scale(-1 1)">${s}</g>`,
+ star=(x,y,r)=>S('M'+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z');
+// K gives sections their set of three colours (numbers are places in INK, from 0)
+const K=(k,s)=>s.replace(/class="s"/g,`class="s" data-k="${k}"`);
+const THREE={sun:[2,1,0],skin:[3,4,5],shell:[10,1,4],fire:[1,2,0],star:[2,8,5],wheel:[11,6,0],hub:[2,11,5],glass:[2,5,8],a:[0,6,2],b:[1,5,8],c:[7,3,1],d:[8,2,6],fur:[1,11,10],wall:[2,9,5],door:[6,0,4],ice:[8,5,2],cream:[9,8,3],cone:[1,10,2],dino:[4,3,7]};
+
+// ---- The pictures
+const PICS={
+turtle:K('skin',S('M32 330 Q10 335 14 372 Q45 378 66 352Z')+S('M55 330 V420 Q55 452 97 452 Q140 452 140 420 V330Z')+S('M180 330 V420 Q180 452 222 452 Q265 452 265 420 V330Z')+S('M240 372 Q350 378 378 270 A66 66 0 1 0 258 215 Q262 280 230 300Z'))
+ +K('shell',S('M22 335 Q20 160 100 122 L112 335Z'))+K('d',S('M100 122 Q150 98 200 122 L188 335 H112Z'))+K('shell',S('M200 122 Q280 160 280 335 H188Z'))+K('c',S('M20 322 H290 Q304 350 276 366 H32 Q8 350 20 322Z'))+D(302,235,8,11)+D(348,235,8,11)+L('M308 262 Q326 280 344 262'),
+fish:K('b',S('M110 240 Q70 130 15 120 Q45 240 15 360 Q70 350 110 240Z'))+K('c',S('M150 145 Q170 35 320 38 Q292 90 312 145Z'))+K('c',S('M185 345 Q195 440 295 446 Q272 400 290 345Z'))
+ +K('a',S('M170 123 Q195 240 170 357 A150 130 0 0 1 170 123Z'))+K('d',S('M170 123 Q210 108 250 111 Q275 240 250 369 Q210 372 170 357 Q195 240 170 123Z'))+K('sun',S('M250 111 A150 130 0 0 1 250 369 Q275 240 250 111Z'))+D(322,212,10,14)+L('M312 268 Q334 288 354 262')+K('glass',C(366,82,20)),
+butterfly:['','m'].map(k=>{const w=K('d',S('M190 240 Q150 40 60 40 Q5 50 20 140 Q40 250 190 250Z'))+K('c',S('M190 246 Q40 240 40 350 Q45 440 120 440 Q185 420 192 300Z'))+K('sun',C(86,128,28))+K('b',C(112,345,26));return k?M(w):w}).join('')
+ +L('M188 110 Q186 60 166 32 M212 110 Q214 60 234 32')+D(166,32,10,10)+D(234,32,10,10)+K('shell',E(200,300,27,125))+K('sun',C(200,150,48))+D(184,145,7,10)+D(216,145,7,10)+L('M185 167 Q200 182 215 167'),
+rocket:K('star',star(52,80,32)+star(350,95,32))+K('fire',S('M145 375 Q120 430 200 470 Q280 430 255 375Z'))+K('a',S('M112 255 Q28 300 24 425 L125 380Z')+S('M288 255 Q372 300 376 425 L275 380Z'))
+ +K('b',S('M106 290 Q100 200 130 130 H270 Q300 200 294 290Z'))+K('a',S('M130 130 Q155 45 200 14 Q245 45 270 130Z'))+K('c',S('M106 290 H294 Q292 340 280 385 H120 Q108 340 106 290Z'))+K('glass',C(200,208,42))+D(186,203,7,10)+D(214,203,7,10)+L('M187 223 Q200 236 213 223'),
+car:K('a',S('M66 250 Q92 105 160 105 H250 Q318 105 344 250Z'))+K('glass',S('M100 242 Q118 138 165 138 H194 V242Z')+S('M216 138 H248 Q292 138 310 242 H216Z'))
+ +K('a',S('M20 380 V292 Q20 240 75 240 H325 Q380 240 380 292 V380 Q380 396 362 396 H38 Q20 396 20 380Z'))+K('sun',R(346,272,34,38,10)+R(20,272,28,36,8))+L('M205 245 V392 M225 285 H252')
+ +K('wheel',C(108,390,60))+D(108,390,18,18)+K('wheel',C(292,390,60))+D(292,390,18,18),
+cat:K('fur',S('M285 440 Q392 450 380 345 Q372 300 340 318 Q348 390 280 392Z')+S('M108 290 Q50 462 112 464 H288 Q350 462 292 290Z'))+K('d',E(200,395,62,62))+K('fur',S('M58 190 L46 22 Q130 40 185 92Z')+S('M342 190 L354 22 Q270 40 215 92Z')+E(200,192,158,126))+K('shell',E(268,176,50,56))
+ +D(136,180,11,16)+D(268,180,11,16)+K('b',S('M184 218 H216 L200 238Z'))+L('M200 238 Q196 262 172 258 M200 238 Q204 262 228 258 M74 214 L30 206 M76 238 L34 246 M326 214 L370 206 M324 238 L366 246'),
+house:K('shell',R(288,60,48,120))+K('wall',R(48,205,304,240))+K('a',S('M14 215 L200 38 L386 215Z'))+K('glass',C(200,148,30))+K('door',S('M150 445 V335 Q150 285 200 285 Q250 285 250 335 V445Z'))+D(232,375,7,7)+K('glass',R(60,240,80,112,8)+R(260,240,80,112,8))+L('M100 244 V348 M300 244 V348'),
+'ice cream':K('ice',C(122,205,80))+K('d',C(278,205,80))+K('shell',C(200,34,22))+K('cream',C(200,138,84))+K('cone',S('M92 275 H308 L200 470Z'))+L('M128 292 L232 408 M200 292 L252 352 M272 292 L168 408 M200 292 L148 352')+K('b',R(72,250,256,44,20))+D(172,134,8,11)+D(228,134,8,11)+L('M180 160 Q200 180 220 160'),
+flower:K('skin',R(188,250,24,110)+S('M194 352 Q80 360 40 285 Q150 262 194 352Z')+S('M206 352 Q320 360 360 285 Q250 262 206 352Z'))+[0,72,144,216,288].map((a,i)=>K('dabdb'[i],`<ellipse class="s" cx="200" cy="86" rx="56" ry="70" transform="rotate(${a} 200 172)"/>`)).join('')+K('sun',C(200,172,54))+D(182,165,7,10)+D(218,165,7,10)+L('M183 188 Q200 204 217 188')
+ +K('a',S('M112 372 H288 L262 468 H138Z'))+K('a',R(96,346,208,38,10)),
+dinosaur:K('fire',S('M88 300 L72 236 L140 250Z')+S('M134 252 L142 184 L204 226Z')+S('M212 222 L176 158 L236 142Z')+S('M226 138 L192 76 L262 62Z'))+K('dino',S('M112 350 V438 Q112 462 150 462 Q188 462 188 438 V350Z')+S('M222 350 V438 Q222 462 260 462 Q298 462 298 438 V340Z')
+ +S('M14 318 Q60 330 92 292 Q130 232 200 232 Q236 222 232 160 Q210 34 300 32 Q388 34 386 98 Q384 146 322 144 Q310 152 322 220 Q340 378 240 390 H130 Q50 390 14 318Z'))+K('b',E(186,310,72,50))+D(306,78,9,13)+L('M336 108 Q356 116 370 100')};
+const INK=[['Red','#e8262d'],['Orange','#ff8a1f'],['Yellow','#ffd91f'],['Light green','#8fd932'],['Green','#1fa04b'],['Sky blue','#4fc6ff'],['Blue','#2b59e0'],['Purple','#8b35d9'],['Pink','#ff7fc0'],['Peach','#ffcb9c'],['Brown','#97592f'],['Grey','#a3a9b5']];
+// the large parts he colours, in order. Every other part is small and colours itself
+const BIG={turtle:[1,2,3,4,5,6],fish:[0,1,2,3,4,5],butterfly:[0,1,4,5,8,9],rocket:[2,3,4,5,6,7],car:[1,2,3,6,7],cat:[1,2,3,4,5,6],house:[1,2,4,5,6],'ice cream':[0,1,3,4],flower:[3,4,5,6,7,8,9],dinosaur:[4,5,6,7]};
+const TALL=480; // the paper is 400 wide and this tall
+const names=Object.keys(PICS), svg=n=>`<svg viewBox="0 0 400 ${TALL}" aria-hidden="true">${PICS[n]}</svg>`;
+const marker=c=>`<svg viewBox="0 0 60 150"><path d="M22 28 Q25 6 30 3 Q35 6 38 28Z" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M16 42 Q16 27 22 27 H38 Q44 27 44 42Z" fill="#1b1b2b"/><rect x="6" y="41" width="48" height="106" rx="7" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M36 43 H50 V145 H36Z" fill="#fff" opacity=".25"/><circle class="cap" cx="30" cy="62" r="8" fill="none"/></svg>`;
+// the big pen he holds: tip at the top, body running off the bottom of the screen
+const pen=(tip,a,b,c)=>{const band=y=>`<rect x="4" y="${y}" width="76" height="118" rx="16" fill="${a}"/><path d="M58 ${y} H64 Q80 ${y} 80 ${y+16} V${y+102} Q80 ${y+118} 64 ${y+118} H58Z" fill="${b}"/><rect x="14" y="${y+12}" width="11" height="94" rx="5.500" fill="${c}"/>`;
+ const shape='M42 2 Q50 2 53 16 L58 44 L80 92 V700 H4 V92 L26 44 L31 16 Q34 2 42 2Z';
+ return `<svg class="shade" viewBox="0 0 84 700"><path d="${shape}"/></svg><svg class="body" viewBox="0 0 84 700"><rect x="14" y="96" width="56" height="600" fill="#1b1b2b"/><path d="M27 48 L31 16 Q34 2 42 2 Q50 2 53 16 L57 48Z" fill="${tip}"/><path d="M26 44 H58 L79 88 Q80 98 70 98 H14 Q4 98 5 88Z" fill="${a}"/><path d="M50 44 H58 L79 88 Q80 98 70 98 H58Z" fill="${b}"/>${[106,232,358,484,610].map(band).join('')}</svg>`};
+const mix=(c,w,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+w*k).toString(16).padStart(2,'0')).join('');
+const penFor=c=>pen(mix(c,0,.12),c,mix(c,0,.22),mix(c,255,.5)), drawPen=()=>pen('#1b1b2b','#ff7a59','#e2553a','#ffc4b3');
+
+// ---- State, remembered on this device. order = sections in the order he finished them
+let st={fills:{},order:{},drawn:{},mute:false,v:4};
+try{const o=JSON.parse(localStorage.getItem('tapcolour'));if(o?.fills)st={fills:o.fills,order:o.order||{},drawn:o.drawn||{},mute:!!o.mute,v:o.v}}catch{}
+if(st.v!==4)st={fills:{},order:{},drawn:{},mute:st.mute,v:4}; // every picture was redrawn, so earlier colours no longer match
+for(const n of names){const f=st.fills[n]??=[];st.order[n]??=BIG[n].filter(i=>f[i]);if(f.some(Boolean))st.drawn[n]=1}
+const save=()=>{try{localStorage.setItem('tapcolour',JSON.stringify(st))}catch{}};
+
+// ---- Sound
+let ac,hiss;
+const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+const note=(f,at=0,len=.14)=>{if(st.mute||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+len);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)};
+const rub=v=>{if(!ac)return;if(!hiss){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/d.length*Math.PI*16));
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=2600;hiss=ac.createGain();hiss.gain.value=0;s.connect(f).connect(hiss).connect(ac.destination);s.start()}
+ hiss.gain.setTargetAtTime(st.mute?0:v,ac.currentTime,.04)};
+addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);
+const party=()=>{[523,659,784,1047].forEach((f,i)=>note(f,.12+i*.13,.25));if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=$('paper').getBoundingClientRect();for(let i=0;i<44;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`background:${INK[i%11][1]};left:${r.left+r.width/2}px;top:${r.top+r.height/2}px`;document.body.append(b);
+ const x=(Math.random()-.5)*r.width*1.3,y=-Math.random()*r.height*.7;b.animate([{transform:'none'},{transform:`translate(${x}px,${y}px) rotate(300deg)`,offset:.4,easing:'ease-in'},{transform:`translate(${x*1.2}px,${innerHeight}px) rotate(900deg)`}],{duration:1500+Math.random()*900,easing:'ease-out'}).onfinish=()=>b.remove()}};
+
+// ---- Geometry, all in the drawing's own 400 x 400 units
+let pic,phase,root,parts=[],probe;
+const map=(m,x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+const inside=(e,x,y)=>{const b=e.box;if(x<b[0]||y<b[1]||x>b[2]||y>b[3])return false;[probe.x,probe.y]=map(e.I,x,y);return e.isPointInFill(probe)};
+// true where section i can really be seen: on the paper, in its shape, not behind a later section
+const hidden=(i,x,y)=>{if(x<0||y<0||x>400||y>TALL)return true;for(let k=i+1;k<parts.length;k++)if(inside(parts[k],x,y))return true;return false};
+const visible=(i,x,y)=>inside(parts[i],x,y)&&!hidden(i,x,y);
+// a line is covered only when it is properly behind a later section, not when the two just share an edge
+const covered=(i,x,y)=>{if(x<0||y<0||x>400||y>TALL)return true;for(let k=i+1;k<parts.length;k++)if([[3,0],[-3,0],[0,3],[0,-3]].every(o=>inside(parts[k],x+o[0],y+o[1])))return true;return false};
+const outline=e=>{const n=e.getTotalLength(),c=Math.max(8,Math.ceil(n/4)),a=[];for(let i=0;i<=c;i++){const p=e.getPointAtLength(n*i/c);a.push(map(e.M,p.x,p.y))}return a};
+const at=e=>{const r=root.getBoundingClientRect();return [(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*400/r.width]};
+// where the tip is while his finger holds the pen. When the tip reaches the edge of the part and his finger keeps
+// going, the pen slides in his hand, so rubbing right on the part (or anywhere near it) still reaches all of it
+const grip=p=>{const f=finger,r=root.getBoundingClientRect(),k=r.width/400,b=job.box,lim=(v,a,z)=>Math.max(a,Math.min(z,v));
+ const x=p.clientX-f.ox,y=p.clientY-f.oy,x1=lim(x,r.left+Math.max(0,b[0])*k,r.left+Math.min(400,b[2])*k),y1=lim(y,r.top+Math.max(0,b[1])*k,r.top+Math.min(TALL,b[3])*k);
+ f.ox=lim(f.ox+x-x1,-40,60);f.oy=lim(f.oy+y-y1,8,150);return at({clientX:p.clientX-f.ox,clientY:p.clientY-f.oy})};
+const el=(n,o,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);to?.append(e);return e};
+const tool=(x,y,tilt)=>{const r=root.getBoundingClientRect(),a=$('area').getBoundingClientRect();$('tool').style.transform=`translate(${r.left-a.left+x*r.width/400}px,${r.top-a.top+y*r.width/400}px) rotate(${tilt||0}deg)`};
+
+// ---- Screens
+const fillOf=(n,i,e)=>st.fills[n][i]||(st.drawn[n]&&!BIG[n].includes(i)?INK[THREE[e.dataset.k][0]][1]:'#fff');
+const thumbs=()=>{$('cards').innerHTML=names.map(n=>`<button data-n="${n}" aria-label="${n}" class="${st.drawn[n]?'':'todo'}">${svg(n)}</button>`).join('');
+ names.forEach((n,i)=>$('cards').children[i].querySelectorAll('.s').forEach((e,k)=>e.style.fill=fillOf(n,k,e)))};
+const show=p=>{phase=p;$('menu').hidden=p!=='menu';$('play').hidden=p==='menu';$('hold').hidden=p!=='draw';$('undo').style.visibility=p==='colour'?'':'hidden';$('menu2').hidden=true;$('pens').hidden=true;$('tray').className=p==='colour'?'off':'';$('ok').hidden=true;$('tool').hidden=p!=='draw'};
+const mute=()=>$('wave').setAttribute('d',st.mute?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11');
+const menu=()=>{stop();job=null;thumbs();show('menu')};
+const open=n=>{pic=n;job=null;show(st.drawn[n]?'colour':'draw');
+ $('paper').innerHTML=svg(n);$('goal').innerHTML=svg(n)+n;$('goal').querySelectorAll('.s').forEach(e=>e.style.fill=INK[THREE[e.dataset.k][0]][1]);
+ root=$('paper').firstChild;probe=root.createSVGPoint();parts=[...root.querySelectorAll('.s')];
+ const inv=root.getScreenCTM().inverse();
+ for(const e of root.querySelectorAll('.s,.l,.d')){e.M=inv.multiply(e.getScreenCTM());e.I=e.M.inverse();e.pts=outline(e);const X=e.pts.map(p=>p[0]),Y=e.pts.map(p=>p[1]);e.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];e.small=(e.box[2]-e.box[0])*(e.box[3]-e.box[1])<4200}
+ parts.forEach((e,i)=>e.style.fill=fillOf(n,i,e));
+ if(phase==='draw')dots();else next()};
+
+// ---- Step 1: hold, and the pencil traces the dots
+let tr,holding=false,raf=0,last=0;
+const dots=()=>{const all=[...root.querySelectorAll('.s,.l,.d')],back=/^star$/,runs=[[],[]],seen=[];
+ for(const pass of[0,1])for(const e of all){const i=parts.indexOf(e),bg=back.test(e.dataset.k||'');if(+bg!==pass)continue;
+  const mine=[];let run=[],list=[],edge=null;
+  for(const p of e.pts){const later=i<0?p[0]<0:covered(i,...p),dup=seen.some(q=>Math.abs(q[0]-p[0])<5&&Math.abs(q[1]-p[1])<5);
+   if(later||dup){if(dup&&!later&&run.length)run.push(p);if(run.length>2)list.push(run);run=[];edge=later?null:p}else{
+    if(!run.length&&edge)run.push(edge);edge=null;
+    const q=run[run.length-1];if(q&&Math.hypot(q[0]-p[0],q[1]-p[1])>12){if(run.length>2)list.push(run);run=[]} // a new piece of the same line
+    run.push(p);mine.push(p)}}
+  if(run.length>2)list.push(run);
+  const f=list[0],z=list[list.length-1];if(list.length>1&&Math.hypot(f[0][0]-z[z.length-1][0],f[0][1]-z[z.length-1][1])<5){list.pop();list[0]=z.concat(f)}
+  list.forEach(l=>l.of=e);runs[pass].push(...list);seen.push(...mine)}
+ const art=el('g',{style:'visibility:hidden'});art.append(...root.childNodes);root.append(art);
+ const g=el('g',{},root),strokes=[...runs[0],...runs[1]].map(p=>{const len=[0];for(let i=1;i<p.length;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return {p,len,n:len[len.length-1],of:p.of}});
+ const wide=10,groups=[];
+ for(const s of strokes){let q=groups[groups.length-1];if(q?.of!==s.of)groups.push(q={of:s.of,d:'',end:null});s.group=q;let next=0;s.p.forEach((p,i)=>{if(s.len[i]>=next){q.d+=`M${p[0].toFixed(1)} ${p[1].toFixed(1)}h.01`;next=s.len[i]+14}});q.end=s.p[s.p.length-1]}
+ for(const q of groups){const [x,y]=q.end;q.e=el('g',{style:'display:none'},g);el('path',{d:q.d,style:'fill:none;stroke:#b4b8c2;stroke-width:7;stroke-linecap:round'},q.e);
+  for(const [c,w] of[['#fff',17],['#1b1b2b',9]])el('path',{d:`M${x-8} ${y-8}l16 16m0 -16l-16 16`,style:`fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round`},q.e)}
+ strokes[0].group.e.style.display='';
+ for(const s of strokes)s.e=el('path',{class:'l',d:'M'+s.p.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'),'stroke-dasharray':`${s.n+1} ${s.n+20}`,'stroke-dashoffset':s.n+1,style:`visibility:hidden;stroke-width:${wide}`},g);
+ tr={art,g,strokes,k:0,q:0,fly:0,done:0,total:strokes.reduce((a,s)=>a+s.n,0),x:strokes[0].p[0][0],y:strokes[0].p[0][1]};
+ $('bar').style.transform='scaleX(0)';$('tool').innerHTML=drawPen();$('tool').className='up idle';tool(tr.x,tr.y)};
+const point=(s,q)=>{let i=1;while(i<s.len.length-1&&s.len[i]<q)i++;const a=s.p[i-1],b=s.p[i],t=Math.min(1,(q-s.len[i-1])/((s.len[i]-s.len[i-1])||1));return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+const step=now=>{raf=0;if(!holding||phase!=='draw')return;let dt=Math.min(.05,(now-last)/1000);last=now;let go=dt*tr.total/DRAW_SECONDS;
+ const s=tr.strokes[tr.k],to=s.p[0];
+ if(tr.q===0&&Math.hypot(to[0]-tr.x,to[1]-tr.y)>3){const d=Math.hypot(to[0]-tr.x,to[1]-tr.y),m=Math.min(1,dt*1100/d);tr.x+=(to[0]-tr.x)*m;tr.y+=(to[1]-tr.y)*m} // lift and move to the next line
+ else{tr.q=Math.min(s.n,tr.q+go);[tr.x,tr.y]=point(s,tr.q);s.e.style.visibility='visible';s.e.setAttribute('stroke-dashoffset',s.n+1-tr.q);
+  $('bar').style.transform=`scaleX(${(tr.done+tr.q)/tr.total})`;
+  if(tr.q>=s.n){tr.done+=s.n;tr.k++;tr.q=0;if(tr.k===tr.strokes.length)return drawn();const o=s.group,m=tr.strokes[tr.k].group;if(o!==m){o.e.remove();m.e.style.display='';note(500+tr.k*12)}}}
+ tool(tr.x,tr.y,5*Math.sin(now/70));raf=requestAnimationFrame(step)};
+const drawn=()=>{stop();tr.g.remove();root.append(...tr.art.childNodes);tr.art.remove();tr=null;st.drawn[pic]=1;parts.forEach((e,i)=>e.style.fill=fillOf(pic,i,e));save();show('colour');next();[523,659,784].forEach((f,i)=>note(f,i*.12,.2))};
+const start=()=>{if(phase!=='draw'||holding)return;holding=true;$('tool').className='';rub(.09);last=performance.now();raf=requestAnimationFrame(step)};
+const stop=()=>{holding=false;finger=null;cancelAnimationFrame(raf);rub(0);$('tool').className=phase==='draw'?'up idle':'up'};
+
+// ---- Step 2: he colours one section at a time with his finger
+let job=null,finger=null;
+// the game chooses the next part, in order, until none is left
+const next=()=>{const i=BIG[pic].find(k=>!st.fills[pic][k]);if(i!=null)begin(i);else{$('tray').className='';$('menu2').hidden=false}};
+const begin=i=>{const e=parts[i],b=e.box.map((v,k)=>Math.max(0,Math.min(k%2?TALL:400,v))),w=b[2]-b[0],h=b[3]-b[1],m=Math.min(w,h),gap=Math.max(3,Math.min(9,m/12)),grid=[];
+ for(let x=b[0]+gap/2;x<b[2];x+=gap)for(let y=b[1]+gap/2;y<b[3];y+=gap)if(visible(i,x,y))grid.push([x,y,0]);
+ const g=el('g',{}),clip=el('clipPath',{id:'edge'},g),shape=e.cloneNode();shape.removeAttribute('class');shape.removeAttribute('style');clip.append(shape);
+ // the paint sits right above its section, and under everything drawn in front of it
+ const paint=el('g',{'clip-path':'url(#edge)'},g),m0=root.getScreenCTM().inverse().multiply(e.parentNode.getScreenCTM()).inverse(),flat=`matrix(${[m0.a,m0.b,m0.c,m0.d,m0.e,m0.f]})`,wide=Math.max(24,Math.min(34,m*.3)),tint=el('rect',{x:-10,y:-10,width:420,height:500,transform:flat,class:'glow',style:'fill:#ffe66b;pointer-events:none'},paint),guide=el('g',{transform:flat},paint),inner=el('g',{transform:flat},paint);
+ // dashed grey lines that show him where to rub
+ let d='',turn=0;for(let c=b[0]+b[1]+wide*.4;c<b[2]+b[3];c+=wide*1.250){const x0=Math.max(b[0],c-b[3]),x1=Math.min(b[2],c-b[1]),q=[[x0,c-x0],[x1,c-x1]];if(turn++%2)q.reverse();d+=(d?'L':'M')+q.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}
+ el('path',{d,style:'fill:none;stroke:#c9ccd4;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18 11 1 11;pointer-events:none'},guide);
+ const ring=(c,w,k)=>{const l=e.cloneNode();l.setAttribute('class',k);l.setAttribute('style',`stroke:${c};stroke-width:${w}`);g.append(l);return l};
+ const halo=ring('#ff8a1f',24,'l glow'),line=ring('#1b1b2b',10,'l');e.after(g);
+ job={i,g,inner,grid,got:0,wide,tint,halo,line,hex:null};
+ const X=grid.map(p=>p[0]),Y=grid.map(p=>p[1]);job.box=grid.length?[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]:b;
+ $('pens').innerHTML=THREE[e.dataset.k].map(c=>`<button data-c="${c}" aria-label="${INK[c][0]}" style="background:${INK[c][1]}"></button>`).join('');
+ $('pens').hidden=false;$('tray').className='';$('tool').hidden=true;$('ok').hidden=true};
+// he picked a colour: hide the squares and hand him the pen
+const colour=c=>{if(!job||job.hex)return;job.hex=INK[c][1];job.inner.setAttribute('style',`fill:none;stroke:${job.hex};stroke-width:${job.wide};stroke-linecap:round;stroke-linejoin:round;pointer-events:none`);
+ job.tint.setAttribute('class','');job.tint.setAttribute('style',`fill:${mix(job.hex,255,.8)};pointer-events:none`);
+ $('pens').hidden=true;$('tray').className='off';$('tool').innerHTML=penFor(job.hex);$('tool').className='up idle';$('tool').hidden=false;rest();note(440+c*40)};
+// park the pen in the middle of the part
+const rest=()=>{const b=job.box,p=keep((b[0]+b[2])/2,(b[1]+b[3])/2);tool(...p)};
+// keep the marker inside the section: a finger outside is moved to the nearest spot inside
+const keep=(x,y)=>{if(visible(job.i,x,y))return [x,y];let best,d=1e9;for(const p of job.grid){const q=(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;best=p}}return best?[best[0],best[1]]:[x,y]};
+const dab=(x,y,first)=>{[x,y]=keep(x,y);const f=finger;
+ if(first||f.n>70){const o=first?[x,y]:[f.x,f.y];f.d=`M${o[0].toFixed(1)} ${o[1].toFixed(1)}l.01 0`;f.e=el('path',{},job.inner);f.n=0}
+ if(first){f.x=x;f.y=y}else if(Math.hypot(x-f.x,y-f.y)<1.5)return;
+ f.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;f.n++;f.e.setAttribute('d',f.d);
+ const ax=f.x,ay=f.y,dx=x-ax,dy=y-ay,l=dx*dx+dy*dy||1,r=(job.wide/2)**2;
+ for(const p of job.grid)if(!p[2]){const t=Math.max(0,Math.min(1,((p[0]-ax)*dx+(p[1]-ay)*dy)/l));if((ax+dx*t-p[0])**2+(ay+dy*t-p[1])**2<=r){p[2]=1;job.got++}}
+ f.x=x;f.y=y;tool(x,y,Math.max(-8,Math.min(8,-dx)));
+ const part=job.got/job.grid.length;if(part>=AUTO_DONE)finish();else if(part>=SHOW_CHECK&&$('ok').hidden){$('ok').hidden=false;note(700)}};
+const close=()=>{job.g.remove();job=null;stop();$('ok').hidden=true;$('tool').hidden=true};
+const finish=()=>{if(!job)return;const i=job.i,e=parts[i];st.fills[pic][i]=job.hex;st.order[pic].push(i);e.style.fill=job.hex;close();save();e.classList.remove('pop');void e.getBoundingClientRect();e.classList.add('pop');note(620);note(830,.1);
+ if(BIG[pic].every(k=>st.fills[pic][k]))party();const was=pic;setTimeout(()=>{if(pic===was&&phase==='colour'&&!job)next()},380)};
+
+
+$('play').addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,#tools,#tray'))return;e.preventDefault();
+ const hold=o=>{finger={id:e.pointerId,...o};try{$('play').setPointerCapture(e.pointerId)}catch{}};
+ if(phase==='draw'){hold();return start()}
+ if(!job)return;
+ if(!job.hex){$('pens').className='';void $('pens').offsetWidth;$('pens').className='look';return note(260)} // a colour comes first
+ hold({ox:14,oy:REACH});$('tool').className='';rub(.07);dab(...grip(e),true)});
+$('play').addEventListener('pointermove',e=>{if(phase!=='colour'||!job||finger?.id!==e.pointerId)return;
+ for(const p of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){if(!job||!finger)break;dab(...grip(p))}});
+$('hold').addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();finger={id:e.pointerId};try{$('hold').setPointerCapture(e.pointerId)}catch{}start()});
+$('hold').addEventListener('keydown',e=>{if(/^( |Enter)$/.test(e.key)){e.preventDefault();start()}});$('hold').addEventListener('keyup',()=>stop());
+for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(finger?.id===e.pointerId)stop()});
+addEventListener('blur',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('pens').addEventListener('click',e=>{const b=e.target.closest('button');if(b)colour(+b.dataset.c)});
+$('menu2').onclick=()=>{note(400);menu()};
+$('ok').onclick=finish;
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b){note(600);open(b.dataset.n)}};
+$('home').onclick=()=>{note(400);menu()};
+$('undo').onclick=()=>{note(330);if(job?.hex){close();return next()} // choose this part's colour again
+ const i=st.order[pic].pop();if(i==null)return;if(job)close();st.fills[pic][i]=null;parts[i].style.fill='#fff';$('menu2').hidden=true;save();next()};
+let everything=false;const ask=all=>{everything=all;$('asking').textContent=all?'Clear all drawings?':'Start again?';$('ask').hidden=false};
+$('reset').onclick=()=>ask(true);$('again').onclick=()=>{stop();ask(false)};$('no').onclick=()=>$('ask').hidden=true;
+$('yes').onclick=()=>{$('ask').hidden=true;
+ if(everything){for(const n of names){st.fills[n]=[];st.order[n]=[]}st.drawn={};save();note(240);return thumbs()}
+ st.fills[pic]=[];st.order[pic]=[];delete st.drawn[pic];save();open(pic)};
+$('sound').onclick=()=>{st.mute=!st.mute;mute();save();note(520)};
+addEventListener('resize',()=>{if(tr&&phase==='draw')tool(tr.x,tr.y);else if(job?.hex&&!finger)rest()});
+for(const x of['contextmenu','gesturestart','dblclick'])document.addEventListener(x,e=>e.preventDefault());
+$('deco').innerHTML=[0,1,2,3,5,6,7,8].map(i=>marker(INK[i][1])).join('');mute();menu();
+}
+</script></body></html>
