@@ -1,4 +1,4 @@
-# Tap and colour
+# Doodle Dots
 
 A tracing and colouring game for young children. One HTML file, no build step.
 

@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tap and colour</title>
-<meta name="claude:search" content="A drawing and colouring game for young children. Choose one of ten pictures from a menu: turtle, fish, butterfly, rocket, car, cat, house, ice cream, flower or dinosaur. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds and confetti. Also known as a dot tracing and coloring book app.">
+<title>Doodle Dots</title>
+<meta name="claude:search" content="Doodle Dots is a drawing and colouring game for young children. A start screen with a Play button leads to thirteen pictures: turtle, fish, butterfly, rocket, car, cat, ice cream, flower, dinosaur, camel, sun, a page of fruits or a page of shapes. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds and confetti. Also known as a dot tracing and coloring book app.">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Doodle Dots"><meta name="theme-color" content="#38b6ee">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap">
 <style>
 :root{color-scheme:light;--sky:#38b6ee;--ink:#1b1b2b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -17,9 +20,34 @@ svg .d{fill:#1b1b2b;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#menu{height:100%;background:var(--sky);display:flex;flex-direction:column;align-items:center;--c:min(28vw,15vh);position:relative}
+#start{height:100%;position:relative;overflow:hidden;background:var(--sky);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);justify-items:center;padding:5vh 12px 4vh;--u:min(25vw,14vh)}
+#scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#start>*:not(#scene){position:relative}
+#logo{margin:0;font-size:var(--u);line-height:.86;text-align:center;white-space:nowrap}
+#logo span{display:block}
+#logo i{display:inline-block;font-style:normal;color:var(--k);-webkit-text-stroke:.17em var(--ink);paint-order:stroke fill;margin-inline:.012em;animation:hop 2.4s ease-in-out infinite;animation-delay:calc(var(--n)*.12s)}
+#logo i svg{display:block;width:.64em;height:.64em;overflow:visible}
+@keyframes hop{0%,40%,100%{transform:rotate(var(--t))}20%{transform:translateY(-.09em) rotate(var(--t))}}
+#cast{align-self:end;width:min(100%,58vh);aspect-ratio:1.250;max-height:100%;margin-bottom:-14px}
+#cast svg{position:absolute;overflow:visible}
+#cast svg:nth-child(1){height:88%;left:27%;bottom:0}#cast svg:nth-child(2){height:47%;left:-2%;bottom:-3%}#cast svg:nth-child(3){height:38%;left:8%;top:2%;animation:fly 2.6s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translateY(12px) rotate(6deg)}}
+#go{width:min(74vw,300px);height:clamp(72px,12vh,96px);border-radius:50px;background:#ffd91f;border:6px solid var(--ink);font-size:clamp(34px,5.500vh,44px);display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 8px 0 var(--ink);margin-bottom:10px;animation:beat 1s ease-in-out infinite alternate}
+#go:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink);animation:none}
+#go svg{width:.9em;height:.9em}
+@media(orientation:landscape) and (max-height:620px){#start{grid-template:minmax(0,1fr) auto/minmax(0,1.100fr) minmax(0,1fr);--u:min(13vw,29vh);padding:5vh 20px}#logo{align-self:center}#cast{grid-area:1/2/3/3;width:min(100%,100vh)}}
+</style>
+<section id="start">
+<svg id="scene" viewBox="0 0 400 760" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="#6fcdf6"><path d="M20 300a30 30 0 0 1 6-59a42 42 0 0 1 78-4a32 32 0 0 1 12 63zM296 392a26 26 0 0 1 5-51a36 36 0 0 1 67-3a28 28 0 0 1 10 54z"/></g><path d="M-1400 560H-400Q-60 470 200 545T800 520H1800V900H-1400z" fill="#8fd932"/><path d="M-1400 640H-400Q80 560 330 625T800 610H1800V900H-1400z" fill="#5fbf3a"/></svg>
+<h1 id="logo" aria-label="Doodle Dots"></h1><div id="cast" aria-hidden="true"></div>
+<button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="#1b1b2b" stroke="#1b1b2b" stroke-width="3" stroke-linejoin="round"/></svg>Play</button>
+</section>
+<style>
+#menu{height:100%;background:var(--sky);display:flex;flex-direction:column;align-items:center;--c:min(28vw,12.200vh);position:relative}
+#back{position:absolute;left:14px;top:2.500vh;width:50px;height:50px;border-radius:16px;background:#fff;border:3.500px solid var(--ink);display:grid;place-items:center}#back svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}
+#cards .done{position:relative;overflow:visible}#cards .done::after{content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z' fill='%23ffd91f' stroke='%231b1b2b' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #reset{flex:none;height:46px;padding:0 22px;border-radius:23px;background:#fff;border:3.500px solid var(--ink);font-size:17px;margin-top:10px}
-#menu h1{font-size:clamp(28px,5vh,46px);line-height:1.05;margin:3vh 16px 2vh;text-align:center}
+#menu h1{font-size:clamp(26px,4.500vh,42px);line-height:1.05;margin:3vh 16px 2vh;text-align:center}
 #cards{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px;padding:0 12px;max-width:760px}
 #cards button{width:var(--c);height:var(--c);background:#fff;border:6px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 7px 0 #1b7fb0}
 #cards button:active{transform:translateY(5px);box-shadow:0 2px 0 #1b7fb0}
@@ -27,9 +55,9 @@ svg .d{fill:#1b1b2b;pointer-events:none}
 .todo .s,.todo .l{stroke:#66718a;stroke-width:10;stroke-dasharray:.1 18}.todo .d{fill:#7f8a9c}
 #deco{display:flex;justify-content:center;width:100%;height:10vh;margin-top:2vh;overflow:hidden}
 #deco svg{width:12.500%;max-width:74px;height:120px}
-@media(orientation:landscape) and (max-height:620px){#menu{--c:min(15vw,27vh)}#cards{max-width:calc(var(--c)*5 + 90px);gap:10px 14px}#deco{display:none}#reset{margin:6px 0 10px}#menu h1{margin:8px 16px 4px;font-size:26px}}
+@media(orientation:landscape) and (max-height:620px){#menu{--c:min(11.500vw,27vh)}#cards{max-width:calc(var(--c)*7 + 120px);gap:10px 14px}#deco{display:none}#reset{margin:6px 0 10px}#menu h1{margin:8px 16px 4px;font-size:26px}}
 </style>
-<section id="menu"><h1>Pick a picture</h1><div id="cards"></div><button id="reset">Reset all</button><div id="deco" aria-hidden="true"></div></section>
+<section id="menu" hidden><button id="back" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1>Pick a picture</h1><div id="cards"></div><button id="reset">Reset all</button><div id="deco" aria-hidden="true"></div></section>
 <style>
 #play{height:100%;display:grid;grid-template:auto minmax(0,1fr) 78px clamp(104px,19vh,150px)/minmax(0,1fr);grid-template-areas:"tools" "paper" "slot" "tray"}
 #tools{grid-area:tools;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px 0;position:relative;z-index:3}
@@ -78,7 +106,8 @@ svg .d{fill:#1b1b2b;pointer-events:none}
 #pens button:active{transform:scale(.9)}
 #pens.look{animation:look .4s}@keyframes look{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 #play{touch-action:none}
-.glow{animation:glow .7s ease-in-out infinite alternate}@keyframes glow{from{opacity:.35}to{opacity:1}}
+/* the dashes inside the part to colour fade in and out */
+.fade{animation:fade 1.1s ease-in-out infinite alternate}@keyframes fade{from{opacity:.08}to{opacity:1}}
 .bit{position:fixed;width:14px;height:14px;border-radius:4px;pointer-events:none;z-index:9}
 #ask{position:fixed;inset:0;background:#1b1b2bb0;display:grid;place-items:center;z-index:10}
 #ask div{background:#fff;border-radius:28px;padding:26px;text-align:center;width:min(320px,88vw)}
@@ -107,9 +136,11 @@ const S=d=>`<path class="s" d="${d}"/>`, C=(x,y,r)=>`<circle class="s" cx="${x}"
  L=d=>`<path class="l" d="${d}"/>`, D=(x,y,a=7,b=9)=>`<ellipse class="d" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`,
  M=s=>`<g transform="translate(400 0) scale(-1 1)">${s}</g>`,
  star=(x,y,r)=>S('M'+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z');
+const poly=(x,y,r,n,k=1)=>S('M'+[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n-Math.PI/2,q=i%2?r*k:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z'),
+ face=(x,y)=>D(x-17,y,6,9)+D(x+17,y,6,9)+L(`M${x-13} ${y+18} Q${x} ${y+30} ${x+13} ${y+18}`);
 // K gives sections their set of three colours (numbers are places in INK, from 0)
 const K=(k,s)=>s.replace(/class="s"/g,`class="s" data-k="${k}"`);
-const THREE={sun:[2,1,0],skin:[3,4,5],shell:[10,1,4],fire:[1,2,0],star:[2,8,5],wheel:[11,6,0],hub:[2,11,5],glass:[2,5,8],a:[0,6,2],b:[1,5,8],c:[7,3,1],d:[8,2,6],fur:[1,11,10],wall:[2,9,5],door:[6,0,4],ice:[8,5,2],cream:[9,8,3],cone:[1,10,2],dino:[4,3,7]};
+const THREE={sun:[2,1,0],skin:[3,4,5],shell:[10,1,4],fire:[1,2,0],star:[2,8,5],wheel:[11,6,0],hub:[2,11,5],glass:[2,5,8],a:[0,6,2],b:[1,5,8],c:[7,3,1],d:[8,2,6],fur:[1,11,10],ice:[8,5,2],cream:[9,8,3],cone:[1,10,2],dino:[4,3,7],camel:[9,1,10],cloud:[5,8,11],banana:[2,3,1],apple:[0,3,2],melon:[0,8,1],berry:[0,8,7],leaf:[4,3,5],heart:[8,0,7],hexagon:[7,4,6],square:[0,6,3],box:[5,4,8]};
 
 // ---- The pictures
 const PICS={
@@ -126,15 +157,22 @@ car:K('a',S('M66 250 Q92 105 160 105 H250 Q318 105 344 250Z'))+K('glass',S('M100
  +K('wheel',C(108,390,60))+D(108,390,18,18)+K('wheel',C(292,390,60))+D(292,390,18,18),
 cat:K('fur',S('M285 440 Q392 450 380 345 Q372 300 340 318 Q348 390 280 392Z')+S('M108 290 Q50 462 112 464 H288 Q350 462 292 290Z'))+K('d',E(200,395,62,62))+K('fur',S('M58 190 L46 22 Q130 40 185 92Z')+S('M342 190 L354 22 Q270 40 215 92Z')+E(200,192,158,126))+K('shell',E(268,176,50,56))
  +D(136,180,11,16)+D(268,180,11,16)+K('b',S('M184 218 H216 L200 238Z'))+L('M200 238 Q196 262 172 258 M200 238 Q204 262 228 258 M74 214 L30 206 M76 238 L34 246 M326 214 L370 206 M324 238 L366 246'),
-house:K('shell',R(288,60,48,120))+K('wall',R(48,205,304,240))+K('a',S('M14 215 L200 38 L386 215Z'))+K('glass',C(200,148,30))+K('door',S('M150 445 V335 Q150 285 200 285 Q250 285 250 335 V445Z'))+D(232,375,7,7)+K('glass',R(60,240,80,112,8)+R(260,240,80,112,8))+L('M100 244 V348 M300 244 V348'),
 'ice cream':K('ice',C(122,205,80))+K('d',C(278,205,80))+K('shell',C(200,34,22))+K('cream',C(200,138,84))+K('cone',S('M92 275 H308 L200 470Z'))+L('M128 292 L232 408 M200 292 L252 352 M272 292 L168 408 M200 292 L148 352')+K('b',R(72,250,256,44,20))+D(172,134,8,11)+D(228,134,8,11)+L('M180 160 Q200 180 220 160'),
 flower:K('skin',R(188,250,24,110)+S('M194 352 Q80 360 40 285 Q150 262 194 352Z')+S('M206 352 Q320 360 360 285 Q250 262 206 352Z'))+[0,72,144,216,288].map((a,i)=>K('dabdb'[i],`<ellipse class="s" cx="200" cy="86" rx="56" ry="70" transform="rotate(${a} 200 172)"/>`)).join('')+K('sun',C(200,172,54))+D(182,165,7,10)+D(218,165,7,10)+L('M183 188 Q200 204 217 188')
  +K('a',S('M112 372 H288 L262 468 H138Z'))+K('a',R(96,346,208,38,10)),
 dinosaur:K('fire',S('M88 300 L72 236 L140 250Z')+S('M134 252 L142 184 L204 226Z')+S('M212 222 L176 158 L236 142Z')+S('M226 138 L192 76 L262 62Z'))+K('dino',S('M112 350 V438 Q112 462 150 462 Q188 462 188 438 V350Z')+S('M222 350 V438 Q222 462 260 462 Q298 462 298 438 V340Z')
- +S('M14 318 Q60 330 92 292 Q130 232 200 232 Q236 222 232 160 Q210 34 300 32 Q388 34 386 98 Q384 146 322 144 Q310 152 322 220 Q340 378 240 390 H130 Q50 390 14 318Z'))+K('b',E(186,310,72,50))+D(306,78,9,13)+L('M336 108 Q356 116 370 100')};
+ +S('M14 318 Q60 330 92 292 Q130 232 200 232 Q236 222 232 160 Q210 34 300 32 Q388 34 386 98 Q384 146 322 144 Q310 152 322 220 Q340 378 240 390 H130 Q50 390 14 318Z'))+K('b',E(186,310,72,50))+D(306,78,9,13)+L('M336 108 Q356 116 370 100'),
+camel:K('fur',S('M58 262 Q12 290 18 362 Q34 370 44 356 Q40 312 70 292Z'))+K('camel',S('M78 330 V430 Q78 456 110 456 Q144 456 144 430 V330Z')+S('M188 330 V430 Q188 456 221 456 Q254 456 254 430 V330Z')+S('M72 250 Q100 72 155 72 Q212 72 240 250Z')+S('M205 280 Q262 262 266 130 H334 Q352 340 236 368Z')+S('M40 295 Q40 215 118 215 H212 Q272 220 270 298 Q268 374 196 374 H112 Q40 374 40 295Z'))
+ +K('b',R(108,205,96,112,16))+K('camel',S('M270 84 Q258 36 288 32 Q308 48 302 80Z')+S('M254 130 Q248 62 312 60 Q350 62 356 92 Q394 96 390 132 Q384 168 336 164 Q268 168 254 130Z'))+D(318,102,8,12)+L('M346 140 Q364 146 378 134'),
+sun:K('fire',poly(200,195,182,24,.72))+K('sun',C(200,195,104))+D(164,180,10,15)+D(236,180,10,15)+L('M160 220 Q200 262 240 220')+K('cloud',S('M54 452 a48 48 0 0 1 8 -94 a60 60 0 0 1 108 -4 a50 50 0 0 1 12 98Z')+S('M242 452 a48 48 0 0 1 8 -94 a60 60 0 0 1 96 -4 a50 50 0 0 1 2 98Z')),
+fruits:K('banana',S('M200 50 Q182 175 278 214 Q350 236 388 200 Q392 180 374 172 Q300 152 272 46 Q262 22 228 24 Q204 28 200 50Z'))+L('M236 60 Q246 146 320 186')
+ +K('leaf',S('M108 56 Q124 16 166 24 Q158 66 108 56Z'))+L('M96 76 Q94 48 106 26')+K('apple',S('M96 78 Q58 46 26 86 Q-2 136 40 194 Q68 228 96 210 Q124 228 152 194 Q194 136 166 86 Q134 46 96 78Z'))
+ +K('leaf',S('M12 292 H196 A92 158 0 0 1 12 292Z'))+K('melon',S('M34 292 H174 A70 126 0 0 1 34 292Z'))+D(76,322,5,9)+D(132,322,5,9)+D(104,352,5,9)
+ +K('berry',S('M300 462 Q206 402 212 330 Q220 282 300 294 Q380 282 388 330 Q394 402 300 462Z'))+K('leaf',S('M300 318 L262 332 L264 304 L228 290 L274 278 L300 246 L326 278 L372 290 L336 304 L338 332Z'))+D(256,360,5,8)+D(344,360,5,8)+D(300,362,5,8)+D(278,400,5,8)+D(322,400,5,8),
+shapes:K('square',R(28,18,144,144,8))+face(100,78)+K('sun',S('M300 14 L386 162 H214Z'))+face(300,108)+K('box',R(12,186,184,108,8))+face(104,228)+K('hexagon',poly(300,240,76,6))+face(300,228)+K('fire',poly(100,398,88,10,.56))+face(100,390)+K('heart',S('M300 472 Q206 408 210 362 Q216 318 256 318 Q288 320 300 350 Q312 320 344 318 Q384 318 390 362 Q394 408 300 472Z'))+face(300,384)};
 const INK=[['Red','#e8262d'],['Orange','#ff8a1f'],['Yellow','#ffd91f'],['Light green','#8fd932'],['Green','#1fa04b'],['Sky blue','#4fc6ff'],['Blue','#2b59e0'],['Purple','#8b35d9'],['Pink','#ff7fc0'],['Peach','#ffcb9c'],['Brown','#97592f'],['Grey','#a3a9b5']];
 // the large parts he colours, in order. Every other part is small and colours itself
-const BIG={turtle:[1,2,3,4,5,6],fish:[0,1,2,3,4,5],butterfly:[0,1,4,5,8,9],rocket:[2,3,4,5,6,7],car:[1,2,3,6,7],cat:[1,2,3,4,5,6],house:[1,2,4,5,6],'ice cream':[0,1,3,4],flower:[3,4,5,6,7,8,9],dinosaur:[4,5,6,7]};
+const BIG={turtle:[1,2,3,4,5,6],fish:[0,1,2,3,4,5],butterfly:[0,1,4,5,8,9],rocket:[2,3,4,5,6,7],car:[1,2,3,6,7],cat:[1,2,3,4,5,6],'ice cream':[0,1,3,4],flower:[3,4,5,6,7,8,9],dinosaur:[4,5,6,7],camel:[1,2,3,4,5,6,8],sun:[0,1,2,3],fruits:[0,2,4,5],shapes:[0,1,2,3,4,5]};
 const TALL=480; // the paper is 400 wide and this tall
 const names=Object.keys(PICS), svg=n=>`<svg viewBox="0 0 400 ${TALL}" aria-hidden="true">${PICS[n]}</svg>`;
 const marker=c=>`<svg viewBox="0 0 60 150"><path d="M22 28 Q25 6 30 3 Q35 6 38 28Z" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M16 42 Q16 27 22 27 H38 Q44 27 44 42Z" fill="#1b1b2b"/><rect x="6" y="41" width="48" height="106" rx="7" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M36 43 H50 V145 H36Z" fill="#fff" opacity=".25"/><circle class="cap" cx="30" cy="62" r="8" fill="none"/></svg>`;
@@ -185,10 +223,15 @@ const tool=(x,y,tilt)=>{const r=root.getBoundingClientRect(),a=$('area').getBoun
 
 // ---- Screens
 const fillOf=(n,i,e)=>st.fills[n][i]||(st.drawn[n]&&!BIG[n].includes(i)?INK[THREE[e.dataset.k][0]][1]:'#fff');
-const thumbs=()=>{$('cards').innerHTML=names.map(n=>`<button data-n="${n}" aria-label="${n}" class="${st.drawn[n]?'':'todo'}">${svg(n)}</button>`).join('');
+const thumbs=()=>{$('cards').innerHTML=names.map(n=>`<button data-n="${n}" aria-label="${n}" class="${!st.drawn[n]?'todo':BIG[n].every(i=>st.fills[n][i])?'done':''}">${svg(n)}</button>`).join('');
  names.forEach((n,i)=>$('cards').children[i].querySelectorAll('.s').forEach((e,k)=>e.style.fill=fillOf(n,k,e)))};
-const show=p=>{phase=p;$('menu').hidden=p!=='menu';$('play').hidden=p==='menu';$('hold').hidden=p!=='draw';$('undo').style.visibility=p==='colour'?'':'hidden';$('menu2').hidden=true;$('pens').hidden=true;$('tray').className=p==='colour'?'off':'';$('ok').hidden=true;$('tool').hidden=p!=='draw'};
+const show=p=>{phase=p;$('start').hidden=p!=='start';$('menu').hidden=p!=='menu';$('play').hidden=p==='menu'||p==='start';$('hold').hidden=p!=='draw';$('undo').style.visibility=p==='colour'?'':'hidden';$('menu2').hidden=true;$('pens').hidden=true;$('tray').className=p==='colour'?'off':'';$('ok').hidden=true;$('tool').hidden=p!=='draw'};
 const mute=()=>$('wave').setAttribute('d',st.mute?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11');
+const goal=(box,ns)=>{box.innerHTML=ns.map(svg).join('');box.querySelectorAll('.s').forEach(e=>e.style.fill=INK[THREE[e.dataset.k][0]][1])};
+const title=()=>{show('start');goal($('cast'),['dinosaur','cat','butterfly']);
+ const smile=c=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${c}" stroke="#1b1b2b" stroke-width="8.500"/><ellipse cx="23" cy="28" rx="4" ry="6"/><ellipse cx="41" cy="28" rx="4" ry="6"/><path d="M21 40q11 11 22 0" fill="none" stroke="#1b1b2b" stroke-width="4.500" stroke-linecap="round"/></svg>`;
+ const cs=['#e8262d','#ffd91f','#ff8a1f','#8fd932','#ff7fc0','#ffd91f','#ffd91f','#ff7fc0','#8fd932','#ff8a1f'];let n=0;
+ $('logo').innerHTML=['Doodle','Dots'].map(w=>'<span>'+[...w].map(l=>{const c=cs[n],i=`<i style="--k:${c};--n:${n};--t:${n%2?4:-4}deg">${l==='o'?smile(c):l}</i>`;n++;return i}).join('')+'</span>').join('')};
 const menu=()=>{stop();job=null;thumbs();show('menu')};
 const open=n=>{pic=n;job=null;show(st.drawn[n]?'colour':'draw');
  $('paper').innerHTML=svg(n);$('goal').innerHTML=svg(n)+n;$('goal').querySelectorAll('.s').forEach(e=>e.style.fill=INK[THREE[e.dataset.k][0]][1]);
@@ -241,19 +284,17 @@ const begin=i=>{const e=parts[i],b=e.box.map((v,k)=>Math.max(0,Math.min(k%2?TALL
  for(let x=b[0]+gap/2;x<b[2];x+=gap)for(let y=b[1]+gap/2;y<b[3];y+=gap)if(visible(i,x,y))grid.push([x,y,0]);
  const g=el('g',{}),clip=el('clipPath',{id:'edge'},g),shape=e.cloneNode();shape.removeAttribute('class');shape.removeAttribute('style');clip.append(shape);
  // the paint sits right above its section, and under everything drawn in front of it
- const paint=el('g',{'clip-path':'url(#edge)'},g),m0=root.getScreenCTM().inverse().multiply(e.parentNode.getScreenCTM()).inverse(),flat=`matrix(${[m0.a,m0.b,m0.c,m0.d,m0.e,m0.f]})`,wide=Math.max(24,Math.min(34,m*.3)),tint=el('rect',{x:-10,y:-10,width:420,height:500,transform:flat,class:'glow',style:'fill:#ffe66b;pointer-events:none'},paint),guide=el('g',{transform:flat},paint),inner=el('g',{transform:flat},paint);
+ const paint=el('g',{'clip-path':'url(#edge)'},g),m0=root.getScreenCTM().inverse().multiply(e.parentNode.getScreenCTM()).inverse(),flat=`matrix(${[m0.a,m0.b,m0.c,m0.d,m0.e,m0.f]})`,wide=Math.max(24,Math.min(34,m*.3)),guide=el('g',{transform:flat,class:'fade'},paint),inner=el('g',{transform:flat},paint);
  // dashed grey lines that show him where to rub
  let d='',turn=0;for(let c=b[0]+b[1]+wide*.4;c<b[2]+b[3];c+=wide*1.250){const x0=Math.max(b[0],c-b[3]),x1=Math.min(b[2],c-b[1]),q=[[x0,c-x0],[x1,c-x1]];if(turn++%2)q.reverse();d+=(d?'L':'M')+q.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}
- el('path',{d,style:'fill:none;stroke:#c9ccd4;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18 11 1 11;pointer-events:none'},guide);
- const ring=(c,w,k)=>{const l=e.cloneNode();l.setAttribute('class',k);l.setAttribute('style',`stroke:${c};stroke-width:${w}`);g.append(l);return l};
- const halo=ring('#ff8a1f',24,'l glow'),line=ring('#1b1b2b',10,'l');e.after(g);
- job={i,g,inner,grid,got:0,wide,tint,halo,line,hex:null};
+ el('path',{d,style:'fill:none;stroke:#8a93a6;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18 11 1 11;pointer-events:none'},guide);
+ const line=e.cloneNode();line.setAttribute('class','l');line.removeAttribute('style');g.append(line);e.after(g);
+ job={i,g,inner,grid,got:0,wide,hex:null};
  const X=grid.map(p=>p[0]),Y=grid.map(p=>p[1]);job.box=grid.length?[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]:b;
  $('pens').innerHTML=THREE[e.dataset.k].map(c=>`<button data-c="${c}" aria-label="${INK[c][0]}" style="background:${INK[c][1]}"></button>`).join('');
  $('pens').hidden=false;$('tray').className='';$('tool').hidden=true;$('ok').hidden=true};
 // he picked a colour: hide the squares and hand him the pen
 const colour=c=>{if(!job||job.hex)return;job.hex=INK[c][1];job.inner.setAttribute('style',`fill:none;stroke:${job.hex};stroke-width:${job.wide};stroke-linecap:round;stroke-linejoin:round;pointer-events:none`);
- job.tint.setAttribute('class','');job.tint.setAttribute('style',`fill:${mix(job.hex,255,.8)};pointer-events:none`);
  $('pens').hidden=true;$('tray').className='off';$('tool').innerHTML=penFor(job.hex);$('tool').className='up idle';$('tool').hidden=false;rest();note(440+c*40)};
 // park the pen in the middle of the part
 const rest=()=>{const b=job.box,p=keep((b[0]+b[2])/2,(b[1]+b[3])/2);tool(...p)};
@@ -299,6 +340,7 @@ $('yes').onclick=()=>{$('ask').hidden=true;
 $('sound').onclick=()=>{st.mute=!st.mute;mute();save();note(520)};
 addEventListener('resize',()=>{if(tr&&phase==='draw')tool(tr.x,tr.y);else if(job?.hex&&!finger)rest()});
 for(const x of['contextmenu','gesturestart','dblclick'])document.addEventListener(x,e=>e.preventDefault());
-$('deco').innerHTML=[0,1,2,3,5,6,7,8].map(i=>marker(INK[i][1])).join('');mute();menu();
+$('deco').innerHTML=[0,1,2,3,5,6,7,8].map(i=>marker(INK[i][1])).join('');mute();title();
+$('go').onclick=()=>{note(523);note(784,.12);menu()};$('back').onclick=()=>{note(400);title()};
 }
 </script></body></html>

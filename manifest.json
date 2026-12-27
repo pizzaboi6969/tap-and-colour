@@ -1,0 +1,15 @@
+{
+ "name": "Doodle Dots",
+ "short_name": "Doodle Dots",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#38b6ee",
+ "theme_color": "#38b6ee",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
