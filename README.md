@@ -1,6 +1,6 @@
 # Doodle Dots
 
-A tracing and colouring game for young children. One HTML file, no build step.
+A tracing and colouring game for young children. The game is index.html and the pictures are in pictures.js. No build step.
 
 Play: https://pizzaboi6969.github.io/tap-and-colour/
 

@@ -15,7 +15,9 @@ button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:poin
 button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
 svg .s{fill:#fff;stroke:#1b1b2b;stroke-width:10;stroke-linejoin:round;stroke-linecap:round;pointer-events:all}
-svg .l{fill:none;stroke:#1b1b2b;stroke-width:10;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+svg .w{fill:#fff;pointer-events:none}svg .b{fill:#ff7fa5;opacity:.6;pointer-events:none}svg .h{fill:none;pointer-events:none}
+.todo .w,.todo .b{display:none}
+svg .l{fill:none;stroke:#1b1b2b;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 svg .d{fill:#1b1b2b;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -124,6 +126,7 @@ svg .d{fill:#1b1b2b;pointer-events:none}
 </section>
 <div id="yay" role="status"></div>
 <div id="ask" hidden><div role="dialog" aria-label="Start again?"><p id="asking">Start again?</p><button id="yes">Yes</button><button id="no">No</button></div></div>
+<script src="pictures.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -132,72 +135,8 @@ const DRAW_SECONDS=12;   // how long to hold until a drawing is traced
 const SHOW_CHECK=.8;     // part of a section coloured before the checkmark shows
 const REACH=75;           // how far the marker's tip sits above his finger, in screen pixels
 const AUTO_DONE=.97;     // part coloured that finishes the section by itself
-// ---- Drawing helpers: S = a section to colour, L = a line, D = a black dot, M = mirror left to right
-const S=d=>`<path class="s" d="${d}"/>`, C=(x,y,r)=>`<circle class="s" cx="${x}" cy="${y}" r="${r}"/>`,
- E=(x,y,a,b,t=0)=>`<ellipse class="s" cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${t} ${x} ${y})"/>`,
- R=(x,y,w,h,r=0)=>`<rect class="s" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,
- L=d=>`<path class="l" d="${d}"/>`, D=(x,y,a=7,b=9)=>`<ellipse class="d" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`,
- M=s=>`<g transform="translate(400 0) scale(-1 1)">${s}</g>`,
- star=(x,y,r)=>S('M'+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z');
-const poly=(x,y,r,n,k=1)=>S('M'+[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n-Math.PI/2,q=i%2?r*k:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z'),
- face=(x,y)=>D(x-17,y,6,9)+D(x+17,y,6,9)+L(`M${x-13} ${y+18} Q${x} ${y+30} ${x+13} ${y+18}`);
-// K gives sections their set of three colours (numbers are places in INK, from 0)
-const K=(k,s)=>s.replace(/class="s"/g,`class="s" data-k="${k}"`);
-const THREE={sun:[2,1,0],skin:[3,4,5],shell:[10,1,4],fire:[1,2,0],star:[2,8,5],wheel:[11,6,0],hub:[2,11,5],glass:[2,5,8],a:[0,6,2],b:[1,5,8],c:[7,3,1],d:[8,2,6],fur:[1,11,10],ice:[8,5,2],cream:[9,8,3],cone:[1,10,2],dino:[4,3,7],camel:[9,1,10],cloud:[5,8,11],banana:[2,3,1],apple:[0,3,2],melon:[0,8,1],berry:[0,8,7],leaf:[4,3,5],heart:[8,0,7],hexagon:[7,4,6],square:[0,6,3],box:[5,4,8],grey:[11,6,7],ear:[8,11,5],blue:[6,5,7],bear:[10,1,9],bunny:[8,11,9],b2:[8,7,5]};
-
-// ---- The pictures
-const PICS={
-turtle:K('skin',S('M32 330 Q10 335 14 372 Q45 378 66 352Z')+S('M55 330 V420 Q55 452 97 452 Q140 452 140 420 V330Z')+S('M180 330 V420 Q180 452 222 452 Q265 452 265 420 V330Z')+S('M240 372 Q350 378 378 270 A66 66 0 1 0 258 215 Q262 280 230 300Z'))
- +K('shell',S('M22 335 Q20 160 100 122 L112 335Z'))+K('d',S('M100 122 Q150 98 200 122 L188 335 H112Z'))+K('shell',S('M200 122 Q280 160 280 335 H188Z'))+K('c',S('M20 322 H290 Q304 350 276 366 H32 Q8 350 20 322Z'))+D(302,235,8,11)+D(348,235,8,11)+L('M308 262 Q326 280 344 262'),
-fish:K('b',S('M110 240 Q70 130 15 120 Q45 240 15 360 Q70 350 110 240Z'))+K('c',S('M150 145 Q170 35 320 38 Q292 90 312 145Z'))+K('c',S('M185 345 Q195 440 295 446 Q272 400 290 345Z'))
- +K('a',S('M170 123 Q195 240 170 357 A150 130 0 0 1 170 123Z'))+K('d',S('M170 123 Q210 108 250 111 Q275 240 250 369 Q210 372 170 357 Q195 240 170 123Z'))+K('sun',S('M250 111 A150 130 0 0 1 250 369 Q275 240 250 111Z'))+D(322,212,10,14)+L('M312 268 Q334 288 354 262')+K('glass',C(366,82,20)),
-butterfly:['','m'].map(k=>{const w=K('d',S('M190 240 Q150 40 60 40 Q5 50 20 140 Q40 250 190 250Z'))+K('c',S('M190 246 Q40 240 40 350 Q45 440 120 440 Q185 420 192 300Z'))+K('sun',C(86,128,28))+K('b',C(112,345,26));return k?M(w):w}).join('')
- +L('M188 110 Q186 60 166 32 M212 110 Q214 60 234 32')+D(166,32,10,10)+D(234,32,10,10)+K('shell',E(200,300,27,125))+K('sun',C(200,150,48))+D(184,145,7,10)+D(216,145,7,10)+L('M185 167 Q200 182 215 167'),
-rocket:K('star',star(52,80,32)+star(350,95,32))+K('fire',S('M145 375 Q120 430 200 470 Q280 430 255 375Z'))+K('a',S('M112 255 Q28 300 24 425 L125 380Z')+S('M288 255 Q372 300 376 425 L275 380Z'))
- +K('b',S('M106 290 Q100 200 130 130 H270 Q300 200 294 290Z'))+K('a',S('M130 130 Q155 45 200 14 Q245 45 270 130Z'))+K('c',S('M106 290 H294 Q292 340 280 385 H120 Q108 340 106 290Z'))+K('glass',C(200,208,42))+D(186,203,7,10)+D(214,203,7,10)+L('M187 223 Q200 236 213 223'),
-car:K('a',S('M66 250 Q92 105 160 105 H250 Q318 105 344 250Z'))+K('glass',S('M100 242 Q118 138 165 138 H194 V242Z')+S('M216 138 H248 Q292 138 310 242 H216Z'))
- +K('a',S('M20 380 V292 Q20 240 75 240 H325 Q380 240 380 292 V380 Q380 396 362 396 H38 Q20 396 20 380Z'))+K('sun',R(346,272,34,38,10)+R(20,272,28,36,8))+L('M205 245 V392 M225 285 H252')
- +K('wheel',C(108,390,60))+D(108,390,18,18)+K('wheel',C(292,390,60))+D(292,390,18,18),
-cat:K('fur',S('M285 440 Q392 450 380 345 Q372 300 340 318 Q348 390 280 392Z')+S('M108 290 Q50 462 112 464 H288 Q350 462 292 290Z'))+K('d',E(200,395,62,62))+K('fur',S('M58 190 L46 22 Q130 40 185 92Z')+S('M342 190 L354 22 Q270 40 215 92Z')+E(200,192,158,126))+K('shell',E(268,176,50,56))
- +D(136,180,11,16)+D(268,180,11,16)+K('b',S('M184 218 H216 L200 238Z'))+L('M200 238 Q196 262 172 258 M200 238 Q204 262 228 258 M74 214 L30 206 M76 238 L34 246 M326 214 L370 206 M324 238 L366 246'),
-'ice cream':K('ice',C(122,205,80))+K('d',C(278,205,80))+K('shell',C(200,34,22))+K('cream',C(200,138,84))+K('cone',S('M92 275 H308 L200 470Z'))+L('M128 292 L232 408 M200 292 L252 352 M272 292 L168 408 M200 292 L148 352')+K('b',R(72,250,256,44,20))+D(172,134,8,11)+D(228,134,8,11)+L('M180 160 Q200 180 220 160'),
-flower:K('skin',R(188,250,24,110)+S('M194 352 Q80 360 40 285 Q150 262 194 352Z')+S('M206 352 Q320 360 360 285 Q250 262 206 352Z'))+[0,72,144,216,288].map((a,i)=>K('dabdb'[i],`<ellipse class="s" cx="200" cy="86" rx="56" ry="70" transform="rotate(${a} 200 172)"/>`)).join('')+K('sun',C(200,172,54))+D(182,165,7,10)+D(218,165,7,10)+L('M183 188 Q200 204 217 188')
- +K('a',S('M112 372 H288 L262 468 H138Z'))+K('a',R(96,346,208,38,10)),
-dinosaur:K('fire',S('M88 300 L72 236 L140 250Z')+S('M134 252 L142 184 L204 226Z')+S('M212 222 L176 158 L236 142Z')+S('M226 138 L192 76 L262 62Z'))+K('dino',S('M112 350 V438 Q112 462 150 462 Q188 462 188 438 V350Z')+S('M222 350 V438 Q222 462 260 462 Q298 462 298 438 V340Z')
- +S('M14 318 Q60 330 92 292 Q130 232 200 232 Q236 222 232 160 Q210 34 300 32 Q388 34 386 98 Q384 146 322 144 Q310 152 322 220 Q340 378 240 390 H130 Q50 390 14 318Z'))+K('b',E(186,310,72,50))+D(306,78,9,13)+L('M336 108 Q356 116 370 100'),
-camel:K('fur',S('M58 262 Q12 290 18 362 Q34 370 44 356 Q40 312 70 292Z'))+K('camel',S('M78 330 V430 Q78 456 110 456 Q144 456 144 430 V330Z')+S('M188 330 V430 Q188 456 221 456 Q254 456 254 430 V330Z')+S('M72 250 Q100 72 155 72 Q212 72 240 250Z')+S('M205 280 Q262 262 266 130 H334 Q352 340 236 368Z')+S('M40 295 Q40 215 118 215 H212 Q272 220 270 298 Q268 374 196 374 H112 Q40 374 40 295Z'))
- +K('b',R(108,205,96,112,16))+K('camel',S('M270 84 Q258 36 288 32 Q308 48 302 80Z')+S('M254 130 Q248 62 312 60 Q350 62 356 92 Q394 96 390 132 Q384 168 336 164 Q268 168 254 130Z'))+D(318,102,8,12)+L('M346 140 Q364 146 378 134'),
-sun:K('fire',poly(200,195,182,24,.72))+K('sun',C(200,195,104))+D(164,180,10,15)+D(236,180,10,15)+L('M160 220 Q200 262 240 220')+K('cloud',S('M54 452 a48 48 0 0 1 8 -94 a60 60 0 0 1 108 -4 a50 50 0 0 1 12 98Z')+S('M242 452 a48 48 0 0 1 8 -94 a60 60 0 0 1 96 -4 a50 50 0 0 1 2 98Z')),
-fruits:K('banana',S('M200 50 Q182 175 278 214 Q350 236 388 200 Q392 180 374 172 Q300 152 272 46 Q262 22 228 24 Q204 28 200 50Z'))+L('M236 60 Q246 146 320 186')
- +K('leaf',S('M108 56 Q124 16 166 24 Q158 66 108 56Z'))+L('M96 76 Q94 48 106 26')+K('apple',S('M96 78 Q58 46 26 86 Q-2 136 40 194 Q68 228 96 210 Q124 228 152 194 Q194 136 166 86 Q134 46 96 78Z'))
- +K('leaf',S('M12 292 H196 A92 158 0 0 1 12 292Z'))+K('melon',S('M34 292 H174 A70 126 0 0 1 34 292Z'))+D(76,322,5,9)+D(132,322,5,9)+D(104,352,5,9)
- +K('berry',S('M300 462 Q206 402 212 330 Q220 282 300 294 Q380 282 388 330 Q394 402 300 462Z'))+K('leaf',S('M300 318 L262 332 L264 304 L228 290 L274 278 L300 246 L326 278 L372 290 L336 304 L338 332Z'))+D(256,360,5,8)+D(344,360,5,8)+D(300,362,5,8)+D(278,400,5,8)+D(322,400,5,8),
-shapes:K('square',R(28,18,144,144,8))+face(100,78)+K('sun',S('M300 14 L386 162 H214Z'))+face(300,108)+K('box',R(12,186,184,108,8))+face(104,228)+K('hexagon',poly(300,240,76,6))+face(300,228)+K('fire',poly(100,398,88,10,.56))+face(100,390)+K('heart',S('M300 472 Q206 408 210 362 Q216 318 256 318 Q288 320 300 350 Q312 320 344 318 Q384 318 390 362 Q394 408 300 472Z'))+face(300,384),
-duck:K('sun',S('M30 290 Q20 228 72 250 Q110 272 170 262 H320 Q385 310 350 380 Q310 440 190 440 Q50 430 30 290Z'))+K('fire',S('M88 300 Q180 290 252 312 Q240 384 170 384 Q100 376 88 300Z'))+K('fire',S('M335 128 Q396 132 392 164 Q380 200 330 190Z'))+K('sun',C(245,150,100))+D(280,130,10,15)+K('cloud',S('M12 416 Q60 384 108 416 Q156 446 204 416 Q252 384 300 416 Q348 446 388 416 V470 H12Z')),
-elephant:K('ear',E(84,180,74,108)+E(316,180,74,108))+K('grey',S('M100 290 Q72 464 118 466 H282 Q328 464 300 290Z'))+K('grey',E(200,170,108,130))+K('blue',S('M160 200 Q152 330 166 392 Q200 428 234 392 Q248 330 240 200 Q200 176 160 200Z'))+D(138,160,10,15)+D(262,160,10,15)+L('M178 275 Q200 284 222 275 M178 315 Q200 324 222 315 M180 355 Q200 364 220 355'),
-whale:K('blue',S('M275 300 Q350 290 340 212 Q286 204 280 140 Q334 136 356 174 Q368 130 392 118 Q400 190 380 216 Q396 350 280 384Z'))+K('cloud',S('M146 160 Q150 100 104 98 Q62 98 66 60 Q86 24 124 46 Q160 10 196 46 Q236 24 254 60 Q256 98 214 98 Q172 100 176 160Z'))
- +K('blue',S('M14 290 Q14 145 165 145 Q318 150 322 300 Q312 430 165 430 Q14 424 14 290Z'))+K('camel',S('M14 300 Q110 352 322 306 Q312 430 165 430 Q16 424 14 300Z'))+D(92,235,10,15)+L('M62 272 Q86 296 114 276'),
-teddy:K('bear',C(92,80,52)+C(308,80,52)+E(200,365,118,104))+K('camel',E(200,385,66,62))+K('bear',C(92,424,48)+C(308,424,48)+E(200,168,146,122))+K('camel',E(200,212,64,48))+D(200,192,17,12)+D(140,145,10,15)+D(260,145,10,15)+L('M200 204 V220 M176 224 Q200 246 224 224'),
-rabbit:K('bunny',E(136,112,42,100,-8)+E(264,112,42,100,8)+E(200,385,112,86))+K('cream',E(200,402,62,54))+K('bunny',E(200,240,122,102))+D(155,222,10,15)+D(245,222,10,15)+K('heart',S('M184 250 H216 L200 268Z'))+L('M200 268 Q196 288 174 284 M200 268 Q204 288 226 284'),
-lion:K('sun',S('M120 320 Q84 466 126 468 H274 Q316 466 280 320Z'))+K('fire',poly(200,192,184,24,.84))+K('sun',C(200,192,112))+K('camel',E(200,236,66,48))+D(200,216,17,12)+D(158,160,10,15)+D(242,160,10,15)+L('M200 228 V244 M176 248 Q200 268 224 248'),
-frog:K('skin',C(108,92,56)+C(292,92,56)+E(200,360,134,106))+K('sun',E(200,382,78,70))+K('skin',E(74,444,60,26)+E(326,444,60,26)+E(200,205,170,108))+D(108,84,17,22)+D(292,84,17,22)+L('M108 222 Q200 290 292 222'),
-penguin:K('blue',S('M92 170 Q2 250 12 388 Q62 396 104 330Z')+S('M308 170 Q398 250 388 388 Q338 396 296 330Z'))+K('fire',E(135,452,52,20)+E(265,452,52,20))+K('blue',E(200,250,132,212))+K('camel',E(200,312,94,138))+K('a',S('M92 122 Q104 14 200 14 Q296 14 308 122Z'))+K('fire',S('M168 160 H232 L200 200Z'))+D(158,148,9,13)+D(242,148,9,13),
-owl:K('bear',S('M66 160 L54 24 L164 72Z')+S('M334 160 L346 24 L236 72Z')+E(200,262,150,204))+K('fire',S('M62 240 Q8 350 92 436 Q134 350 104 250Z')+S('M338 240 Q392 350 308 436 Q266 350 296 250Z'))+K('sun',C(134,172,66)+C(266,172,66))+K('camel',E(200,374,82,78))+K('fire',S('M176 218 H224 L200 262Z'))+D(140,174,20,25)+D(260,174,20,25),
-snail:K('skin',S('M26 250 Q18 186 64 184 Q112 188 112 262 Q116 356 190 364 H336 Q392 372 392 462 H96 Q16 450 26 250Z'))+K('c',C(244,214,148))+K('b',C(244,214,98))+K('d',C(244,214,50))+L('M46 184 Q40 140 24 118 M82 188 Q84 150 92 122')+D(24,114,9,9)+D(93,116,9,9)+D(52,232,8,12)+L('M44 268 Q62 284 80 266'),
-ladybird:K('grey',C(200,92,74))+K('a',S('M200 112 Q26 120 26 290 Q36 458 200 466Z')+S('M200 112 Q374 120 374 290 Q364 458 200 466Z'))+K('sun',C(112,222,43)+C(112,352,43)+C(288,222,43)+C(288,352,43))+D(174,66,9,13)+D(226,66,9,13)+L('M160 30 Q150 14 132 12 M240 30 Q250 14 268 12 M182 88 Q200 102 218 88'),
-octopus:K('c',S('M84 230 Q12 330 14 402 Q22 446 60 440 Q96 432 92 390 Q100 330 160 280Z')+S('M316 230 Q388 330 386 402 Q378 446 340 440 Q304 432 308 390 Q300 330 240 280Z'))+K('b',S('M126 262 Q96 380 112 444 Q134 480 168 458 Q190 432 178 390 Q176 330 198 270Z')+S('M274 262 Q304 380 288 444 Q266 480 232 458 Q210 432 222 390 Q224 330 202 270Z'))
- +K('c',S('M58 210 Q52 22 200 22 Q348 22 342 210 Q340 300 200 300 Q60 300 58 210Z'))+D(150,170,13,19)+D(250,170,13,19)+L('M160 218 Q200 254 240 218'),
-balloon:K('a',S('M140 330 Q14 260 34 150 Q56 46 160 20 Q88 170 140 330Z'))+K('sun',S('M160 20 Q200 10 240 20 Q312 170 260 330 H140 Q88 170 160 20Z'))+K('a',S('M260 330 Q386 260 366 150 Q344 46 240 20 Q312 170 260 330Z'))+L('M146 334 L156 384 M254 334 L244 384')+K('bear',R(142,382,116,84,14)),
-boat:L('M200 50 V300')+K('a',S('M200 12 L268 34 L200 58Z'))+K('sun',S('M184 70 V290 H36 Q104 200 184 70Z'))+K('blue',S('M216 90 V290 H352 Q318 180 216 90Z'))+K('a',S('M14 308 H386 L372 372 H28Z'))+K('bear',S('M28 372 H372 Q352 446 296 446 H104 Q48 446 28 372Z'))+K('cloud',S('M12 442 Q60 416 108 442 Q156 466 204 442 Q252 416 300 442 Q348 466 388 442 V472 H12Z')),
-train:K('sun',S('M262 190 V122 L240 72 H348 L326 122 V190Z'))+K('a',R(150,180,226,156,24))+K('blue',R(30,86,150,250,12))+K('sun',R(12,48,186,46,16))+K('cloud',R(64,122,82,88,10))+K('grey',R(18,322,364,42,12))+K('wheel',C(98,392,68))+D(98,392,18,18)+K('wheel',C(286,392,68))+D(286,392,18,18)+D(256,236,9,13)+D(306,236,9,13)+L('M262 264 Q281 284 300 264'),
-truck:K('camel',S('M36 142 Q70 40 130 62 Q196 14 240 142Z'))+K('sun',S('M12 134 H262 L244 322 H38Z'))+K('a',S('M256 176 H322 Q346 176 356 202 L390 268 V336 H256Z'))+K('cloud',S('M280 202 H322 L348 262 H280Z'))+K('grey',R(12,316,378,44,12))+K('wheel',C(98,390,72))+D(98,390,20,20)+K('wheel',C(300,390,72))+D(300,390,20,20),
-cupcake:K('sun',S('M66 280 H334 L298 468 H102Z'))+K('b2',S('M50 300 Q6 294 16 244 Q28 200 80 206 H320 Q372 200 384 244 Q394 294 350 300Z'))+K('camel',S('M92 206 Q50 200 60 154 Q74 122 112 126 H288 Q326 122 340 154 Q350 200 308 206Z'))+K('b2',S('M122 126 Q98 92 142 70 Q180 58 200 26 Q222 58 260 72 Q302 94 278 126Z'))+K('a',C(200,34,24))+D(170,350,9,13)+D(230,350,9,13)+L('M174 378 Q200 404 226 378'),
-mushroom:K('camel',S('M126 260 Q152 380 104 466 H296 Q248 380 274 260Z'))+K('a',S('M12 268 Q16 24 200 24 Q384 24 388 268 Q200 326 12 268Z'))+K('sun',C(112,192,46)+C(212,108,48)+C(302,204,44))+D(178,352,9,13)+D(222,352,9,13)+L('M180 382 Q200 402 220 382'),
-umbrella:K('bear',S('M188 225 V405 Q190 464 244 464 Q292 462 294 405 H268 Q268 438 244 438 Q214 438 212 405 V225Z'))+K('a',S('M12 246 Q26 40 200 32 Q114 120 112 246 Q62 204 12 246Z'))+K('sun',S('M200 32 Q288 120 288 246 Q200 198 112 246 Q114 120 200 32Z'))+K('blue',S('M200 32 Q374 40 388 246 Q338 204 288 246 Q288 120 200 32Z'))+K('cloud',S('M84 278 Q134 356 134 392 A50 50 0 1 1 34 392 Q34 356 84 278Z')),
-robot:L('M200 60 V34')+K('a',C(200,24,14))+K('fire',R(10,226,72,156,30)+R(318,226,72,156,30))+K('grey',R(108,382,76,86,14)+R(216,382,76,86,14))+K('blue',R(78,212,244,180,22))+K('sun',R(124,246,152,110,14))+K('cloud',R(72,52,256,166,34))+D(146,122,16,21)+D(254,122,16,21)+L('M150 170 Q200 204 250 170 M156 302 H176 L190 274 L210 328 L224 302 H244')};
-const INK=[['Red','#e8262d'],['Orange','#ff8a1f'],['Yellow','#ffd91f'],['Light green','#8fd932'],['Green','#1fa04b'],['Sky blue','#4fc6ff'],['Blue','#2b59e0'],['Purple','#8b35d9'],['Pink','#ff7fc0'],['Peach','#ffcb9c'],['Brown','#97592f'],['Grey','#a3a9b5']];
-// the large parts he colours, in order. Every other part is small and colours itself
-const BIG={turtle:[1,2,3,4,5,6],fish:[0,1,2,3,4,5],butterfly:[0,1,4,5,8,9],rocket:[2,3,4,5,6,7],car:[1,2,3,6,7],cat:[1,2,3,4,5,6],'ice cream':[0,1,3,4],flower:[3,4,5,6,7,8,9],dinosaur:[4,5,6,7],camel:[1,2,3,4,5,6,8],sun:[0,1,2,3],fruits:[0,2,4,5],shapes:[0,1,2,3,4,5],duck:[0,1,3,4],elephant:[0,1,2,3,4],whale:[0,1,2,3],teddy:[2,3,4,5,6,7],rabbit:[0,1,2,3,4],lion:[0,1,2,3],frog:[0,1,2,3,6],penguin:[0,1,5,6],owl:[2,3,4,5,6,7],snail:[0,1,2,3],ladybird:[0,1,2,3,4,5,6],octopus:[0,1,2,3,4],balloon:[0,1,2,3],boat:[1,2,3,4],train:[0,1,2,4,6,7],truck:[0,1,2,5,6],cupcake:[0,1,2,3],mushroom:[0,1,2,3,4],umbrella:[1,2,3,4],robot:[1,2,5,6,7]};
+// ---- The pictures are in pictures.js (INK, PICS and BIG come from there)
+const three=e=>e.dataset.k.split(',').map(Number); // a part's three colours
 const TALL=480; // the paper is 400 wide and this tall
 const names=Object.keys(PICS), svg=n=>`<svg viewBox="0 0 400 ${TALL}" aria-hidden="true">${PICS[n]}</svg>`;
 const marker=c=>`<svg viewBox="0 0 60 150"><path d="M22 28 Q25 6 30 3 Q35 6 38 28Z" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M16 42 Q16 27 22 27 H38 Q44 27 44 42Z" fill="#1b1b2b"/><rect x="6" y="41" width="48" height="106" rx="7" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M36 43 H50 V145 H36Z" fill="#fff" opacity=".25"/><circle class="cap" cx="30" cy="62" r="8" fill="none"/></svg>`;
@@ -209,9 +148,9 @@ const mix=(c,w,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-
 const penFor=c=>pen(mix(c,0,.12),c,mix(c,0,.22),mix(c,255,.5)), drawPen=()=>pen('#1b1b2b','#ff7a59','#e2553a','#ffc4b3');
 
 // ---- State, remembered on this device. order = sections in the order he finished them
-let st={fills:{},order:{},drawn:{},mute:false,v:4};
+let st={fills:{},order:{},drawn:{},mute:false,v:5};
 try{const o=JSON.parse(localStorage.getItem('tapcolour'));if(o?.fills)st={fills:o.fills,order:o.order||{},drawn:o.drawn||{},mute:!!o.mute,v:o.v}}catch{}
-if(st.v!==4)st={fills:{},order:{},drawn:{},mute:st.mute,v:4}; // every picture was redrawn, so earlier colours no longer match
+if(st.v!==5)st={fills:{},order:{},drawn:{},mute:st.mute,v:5}; // every picture was redrawn, so earlier colours no longer match
 for(const n of names){const f=st.fills[n]??=[];st.order[n]??=BIG[n].filter(i=>f[i]);if(f.some(Boolean))st.drawn[n]=1}
 const save=()=>{try{localStorage.setItem('tapcolour',JSON.stringify(st))}catch{}};
 
@@ -260,12 +199,23 @@ const el=(n,o,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg
 const tool=(x,y,tilt)=>{const r=root.getBoundingClientRect(),a=$('area').getBoundingClientRect();$('tool').style.transform=`translate(${r.left-a.left+x*r.width/400}px,${r.top-a.top+y*r.width/400}px) rotate(${tilt||0}deg)`};
 
 // ---- Screens
-const fillOf=(n,i,e)=>st.fills[n][i]||(st.drawn[n]&&!BIG[n].includes(i)?INK[THREE[e.dataset.k][0]][1]:'#fff');
+let shades=0;
+// a richer, slightly darker version of a colour, so shadows stay clean instead of grey
+const deep=c=>{let [q,w,z]=c.match(/[\d.]+/g).map(v=>v/255);const M=Math.max(q,w,z),m=Math.min(q,w,z),d=M-m,l=(M+m)/2;let h=!d?250:M===q?60*(((w-z)/d+6)%6):M===w?60*((z-q)/d+2):60*((q-w)/d+4);const t=d?d/(1-Math.abs(2*l-1)):0;
+ h+=h>45&&h<75?-9:h<45?-7:h<160?14:h<260?9:-8;return `hsl(${h} ${Math.min(100,t*92+(d<.1?6:0))}% ${l*84}%)`};
+const shade=e=>{e.lit?.remove();e.lit=null;if(!e.style.fill||/^(#fff|#ffffff|white|rgb\(255, 255, 255\))$/.test(e.style.fill))return;
+ const id='lit'+shades++,g=el('g',{'clip-path':`url(#${id})`}),bare=()=>{const c=e.cloneNode();for(const a of['class','style','data-k','data-auto'])c.removeAttribute(a);return c};
+ el('clipPath',{id},g).append(bare());const b=e.getBBox(),m=Math.min(b.width,b.height),k=Math.min(1,m/110);
+ const put=(x,y,style)=>{const t=el('g',{transform:`translate(${x} ${y})`},g),c=bare();c.setAttribute('class','h');c.style.cssText=style;t.append(c)};
+ put(-13*k,-15*k,`stroke:${deep(getComputedStyle(e).fill)};stroke-opacity:.72;stroke-width:${34*k}`);if(m>58&&(e.getAttribute('d')||'').split('L').length<9)put(16*k,17*k,`stroke:#fff;stroke-opacity:.5;stroke-width:${6.500*k}`);
+ const line=bare();line.setAttribute('class','l');line.style.strokeWidth=10;
+ const all=el('g',{});all.append(g,line);e.after(all);e.lit=all};
+const fillOf=(n,i,e)=>st.fills[n][i]||(st.drawn[n]&&!BIG[n].includes(i)?INK[three(e)[0]][1]:'#fff');
 const thumbs=()=>{$('cards').innerHTML=names.map(n=>`<button data-n="${n}" aria-label="${n}" class="${!st.drawn[n]?'todo':BIG[n].every(i=>st.fills[n][i])?'done':''}">${svg(n)}</button>`).join('');
  names.forEach((n,i)=>$('cards').children[i].querySelectorAll('.s').forEach((e,k)=>e.style.fill=fillOf(n,k,e)))};
 const show=p=>{phase=p;$('start').hidden=p!=='start';$('menu').hidden=p!=='menu';$('play').hidden=p==='menu'||p==='start';$('hold').hidden=p!=='draw';$('undo').style.visibility=p==='colour'?'':'hidden';$('menu2').hidden=true;$('pens').hidden=true;$('tray').className=p==='colour'?'off':'';$('ok').hidden=true;$('tool').hidden=p!=='draw'};
 const mute=()=>$('wave').setAttribute('d',st.mute?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11');
-const goal=(box,ns)=>{box.innerHTML=ns.map(svg).join('');box.querySelectorAll('.s').forEach(e=>e.style.fill=INK[THREE[e.dataset.k][0]][1])};
+const goal=(box,ns)=>{box.innerHTML=ns.map(svg).join('');box.querySelectorAll('.s').forEach(e=>{e.style.fill=INK[three(e)[0]][1];shade(e)})};
 const title=()=>{show('start');goal($('cast'),['dinosaur','cat','butterfly']);
  const smile=c=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${c}" stroke="#1b1b2b" stroke-width="8.500"/><ellipse cx="23" cy="28" rx="4" ry="6"/><ellipse cx="41" cy="28" rx="4" ry="6"/><path d="M21 40q11 11 22 0" fill="none" stroke="#1b1b2b" stroke-width="4.500" stroke-linecap="round"/></svg>`;
  const cs=['#e8262d','#ffd91f','#ff8a1f','#8fd932','#ff7fc0','#ffd91f','#ffd91f','#ff7fc0','#8fd932','#ff8a1f'];let n=0;
@@ -273,11 +223,11 @@ const title=()=>{show('start');goal($('cast'),['dinosaur','cat','butterfly']);
 let scrolled=0;
 const menu=()=>{stop();job=null;thumbs();show('menu');$('cards').scrollTop=scrolled};
 const open=n=>{pic=n;job=null;show(st.drawn[n]?'colour':'draw');
- $('paper').innerHTML=svg(n);$('goal').innerHTML=svg(n)+n;$('goal').querySelectorAll('.s').forEach(e=>e.style.fill=INK[THREE[e.dataset.k][0]][1]);
+ $('paper').innerHTML=svg(n);$('goal').innerHTML=svg(n)+n;$('goal').querySelectorAll('.s').forEach(e=>e.style.fill=INK[three(e)[0]][1]);
  root=$('paper').firstChild;probe=root.createSVGPoint();parts=[...root.querySelectorAll('.s')];
  const inv=root.getScreenCTM().inverse();
  for(const e of root.querySelectorAll('.s,.l,.d')){e.M=inv.multiply(e.getScreenCTM());e.I=e.M.inverse();e.pts=outline(e);const X=e.pts.map(p=>p[0]),Y=e.pts.map(p=>p[1]);e.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];e.small=(e.box[2]-e.box[0])*(e.box[3]-e.box[1])<4200}
- parts.forEach((e,i)=>e.style.fill=fillOf(n,i,e));
+ parts.forEach((e,i)=>{e.style.fill=fillOf(n,i,e);if(phase==='colour')shade(e)});
  if(phase==='draw')dots();else next()};
 
 // ---- Step 1: hold, and the pencil traces the dots
@@ -295,12 +245,12 @@ const dots=()=>{const all=[...root.querySelectorAll('.s,.l,.d')],back=/^star$/,r
   list.forEach(l=>l.of=e);runs[pass].push(...list);seen.push(...mine)}
  const art=el('g',{style:'visibility:hidden'});art.append(...root.childNodes);root.append(art);
  const g=el('g',{},root),strokes=[...runs[0],...runs[1]].map(p=>{const len=[0];for(let i=1;i<p.length;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return {p,len,n:len[len.length-1],of:p.of}});
- const wide=10,groups=[];
+ const groups=[];
  for(const s of strokes){let q=groups[groups.length-1];if(q?.of!==s.of)groups.push(q={of:s.of,d:'',end:null});s.group=q;let next=0;s.p.forEach((p,i)=>{if(s.len[i]>=next){q.d+=`M${p[0].toFixed(1)} ${p[1].toFixed(1)}h.01`;next=s.len[i]+14}});q.end=s.p[s.p.length-1]}
  for(const q of groups){const [x,y]=q.end;q.e=el('g',{style:'display:none'},g);el('path',{d:q.d,style:'fill:none;stroke:#b4b8c2;stroke-width:7;stroke-linecap:round'},q.e);
   for(const [c,w] of[['#fff',17],['#1b1b2b',9]])el('path',{d:`M${x-8} ${y-8}l16 16m0 -16l-16 16`,style:`fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round`},q.e)}
  strokes[0].group.e.style.display='';
- for(const s of strokes)s.e=el('path',{class:'l',d:'M'+s.p.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'),'stroke-dasharray':`${s.n+1} ${s.n+20}`,'stroke-dashoffset':s.n+1,style:`visibility:hidden;stroke-width:${wide}`},g);
+ for(const s of strokes)s.e=el('path',{class:'l',d:'M'+s.p.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'),'stroke-dasharray':`${s.n+1} ${s.n+20}`,'stroke-dashoffset':s.n+1,style:`visibility:hidden;stroke-width:${s.of.classList.contains('s')?10:7}`},g);
  tr={art,g,strokes,k:0,q:0,fly:0,done:0,total:strokes.reduce((a,s)=>a+s.n,0),x:strokes[0].p[0][0],y:strokes[0].p[0][1]};
  $('bar').style.transform='scaleX(0)';$('tool').innerHTML=drawPen();$('tool').className='up idle';tool(tr.x,tr.y)};
 const point=(s,q)=>{let i=1;while(i<s.len.length-1&&s.len[i]<q)i++;const a=s.p[i-1],b=s.p[i],t=Math.min(1,(q-s.len[i-1])/((s.len[i]-s.len[i-1])||1));return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
@@ -311,7 +261,7 @@ const step=now=>{raf=0;if(!holding||phase!=='draw')return;let dt=Math.min(.05,(n
   $('bar').style.transform=`scaleX(${(tr.done+tr.q)/tr.total})`;
   if(tr.q>=s.n){tr.done+=s.n;tr.k++;tr.q=0;if(tr.k===tr.strokes.length)return drawn();const o=s.group,m=tr.strokes[tr.k].group;if(o!==m){o.e.remove();m.e.style.display='';note(500+tr.k*12)}}}
  tool(tr.x,tr.y,5*Math.sin(now/70));raf=requestAnimationFrame(step)};
-const drawn=()=>{stop();tr.g.remove();root.append(...tr.art.childNodes);tr.art.remove();tr=null;st.drawn[pic]=1;parts.forEach((e,i)=>e.style.fill=fillOf(pic,i,e));save();show('colour');next();[523,659,784].forEach((f,i)=>note(f,i*.12,.2))};
+const drawn=()=>{stop();tr.g.remove();root.append(...tr.art.childNodes);tr.art.remove();tr=null;st.drawn[pic]=1;parts.forEach((e,i)=>{e.style.fill=fillOf(pic,i,e);shade(e)});save();show('colour');next();[523,659,784].forEach((f,i)=>note(f,i*.12,.2))};
 const start=()=>{if(phase!=='draw'||holding)return;holding=true;$('tool').className='';rub(.09);last=performance.now();raf=requestAnimationFrame(step)};
 const stop=()=>{holding=false;finger=null;cancelAnimationFrame(raf);rub(0);$('tool').className=phase==='draw'?'up idle':'up'};
 
@@ -327,10 +277,10 @@ const begin=i=>{const e=parts[i],b=e.box.map((v,k)=>Math.max(0,Math.min(k%2?TALL
  // dashed grey lines that show him where to rub
  let d='',turn=0;for(let c=b[0]+b[1]+wide*.4;c<b[2]+b[3];c+=wide*1.250){const x0=Math.max(b[0],c-b[3]),x1=Math.min(b[2],c-b[1]),q=[[x0,c-x0],[x1,c-x1]];if(turn++%2)q.reverse();d+=(d?'L':'M')+q.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}
  el('path',{d,style:'fill:none;stroke:#8a93a6;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18 11 1 11;pointer-events:none'},guide);
- const line=e.cloneNode();line.setAttribute('class','l');line.removeAttribute('style');g.append(line);e.after(g);
+ const line=e.cloneNode();line.setAttribute('class','l');line.style.cssText='stroke-width:10';g.append(line);e.after(g);
  job={i,g,inner,grid,got:0,wide,hex:null};
  const X=grid.map(p=>p[0]),Y=grid.map(p=>p[1]);job.box=grid.length?[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]:b;
- $('pens').innerHTML=THREE[e.dataset.k].map(c=>`<button data-c="${c}" aria-label="${INK[c][0]}" style="background:${INK[c][1]}"></button>`).join('');
+ $('pens').innerHTML=three(e).map(c=>`<button data-c="${c}" aria-label="${INK[c][0]}" style="background:${INK[c][1]}"></button>`).join('');
  $('pens').hidden=false;$('tray').className='';$('tool').hidden=true;$('ok').hidden=true};
 // he picked a colour: hide the squares and hand him the pen
 const colour=c=>{if(!job||job.hex)return;job.hex=INK[c][1];job.inner.setAttribute('style',`fill:none;stroke:${job.hex};stroke-width:${job.wide};stroke-linecap:round;stroke-linejoin:round;pointer-events:none`);
@@ -350,7 +300,7 @@ const dab=(x,y,first)=>{[x,y]=keep(x,y);const f=finger;
 const close=()=>{job.g.remove();job=null;stop();$('ok').hidden=true;$('tool').hidden=true};
 const finish=()=>{if(!job)return;const i=job.i,e=parts[i],q=root.getBoundingClientRect(),k=q.width/400,b=job.box,tick=$('ok').hidden?null:$('ok').getBoundingClientRect();
  sparkle(q.left+(b[0]+b[2])/2*k,q.top+(b[1]+b[3])/2*k,16,Math.max(70,Math.max(b[2]-b[0],b[3]-b[1])*k*.65));if(tick)sparkle(tick.left+tick.width/2,tick.top+tick.height/2,9,75);
- st.fills[pic][i]=job.hex;st.order[pic].push(i);e.style.fill=job.hex;close();save();e.classList.remove('pop');void e.getBoundingClientRect();e.classList.add('pop');note(620);note(830,.1);
+ st.fills[pic][i]=job.hex;st.order[pic].push(i);e.style.fill=job.hex;close();shade(e);save();e.classList.remove('pop');void e.getBoundingClientRect();e.classList.add('pop');note(620);note(830,.1);
  const all=BIG[pic].every(k=>st.fills[pic][k]);praise(all);if(all){party();for(const [t,x,y] of[[200,.2,.25],[500,.8,.35],[800,.3,.75],[1100,.75,.8]])setTimeout(()=>{if(phase==='colour')sparkle(q.left+q.width*x,q.top+q.height*y,12,90)},t)}const was=pic;setTimeout(()=>{if(pic===was&&phase==='colour'&&!job)next()},380)};
 
 
@@ -372,7 +322,7 @@ $('ok').onclick=finish;
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b){scrolled=$('cards').scrollTop;note(600);open(b.dataset.n)}};
 $('home').onclick=()=>{note(400);menu()};
 $('undo').onclick=()=>{note(330);if(job?.hex){close();return next()} // choose this part's colour again
- const i=st.order[pic].pop();if(i==null)return;if(job)close();st.fills[pic][i]=null;parts[i].style.fill='#fff';$('menu2').hidden=true;save();next()};
+ const i=st.order[pic].pop();if(i==null)return;if(job)close();st.fills[pic][i]=null;parts[i].style.fill='#fff';shade(parts[i]);$('menu2').hidden=true;save();next()};
 let everything=false;const ask=all=>{everything=all;$('asking').textContent=all?'Clear all drawings?':'Start again?';$('ask').hidden=false};
 $('reset').onclick=()=>ask(true);$('again').onclick=()=>{stop();ask(false)};$('no').onclick=()=>$('ask').hidden=true;
 $('yes').onclick=()=>{$('ask').hidden=true;
