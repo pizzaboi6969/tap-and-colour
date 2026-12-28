@@ -332,6 +332,27 @@ $('yes').onclick=()=>{$('ask').hidden=true;
  st.fills[pic]=[];st.order[pic]=[];delete st.drawn[pic];save();open(pic)};
 $('sound').onclick=()=>{st.mute=!st.mute;mute();save();note(520)};
 addEventListener('resize',()=>{if(tr&&phase==='draw')tool(tr.x,tr.y);else if(job?.hex&&!finger)rest()});
+// ---- Scroll arrows: fade in and out at each side that has more to see (up, down, left or right).
+// Tapping one scrolls that way; dragging from it scrolls too. They hide when there is nothing more that way.
+const scrollArrows=(box,layer)=>{
+ const ways={up:[0,-1,180],down:[0,1,0],left:[-1,0,90],right:[1,0,-90]},all=Object.entries(ways).map(([name,[dx,dy,turn]])=>{
+  const b=document.createElement('button');b.type='button';b.hidden=true;b.className='way way-'+name;b.setAttribute('aria-label','Scroll '+name);
+  b.style.cssText=`position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0;z-index:${layer};touch-action:none;display:grid;place-items:center`;
+  b.innerHTML=`<svg viewBox="0 0 64 64" style="display:block;width:64px;height:64px;transform:rotate(${turn}deg);pointer-events:none"><circle cx="32" cy="32" r="28" fill="#ffd91f" stroke="#1b1b2b" stroke-width="5"/><path d="M32 17V45M19 33L32 46L45 33" fill="none" stroke="#1b1b2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  document.body.append(b);
+  // run by script, so it still fades on phones with animations turned down
+  b.firstChild.animate([{opacity:.08,translate:`${-dx*6}px ${-dy*6}px`},{opacity:1,translate:`${dx*6}px ${dy*6}px`}],{duration:950,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  let from=null,moved=false;
+  b.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;try{b.setPointerCapture(e.pointerId)}catch{}};
+  b.onpointermove=e=>{if(!from)return;const x=from[0]-e.clientX,y=from[1]-e.clientY;if(!moved&&Math.hypot(x,y)<8)return;moved=true;box.scrollBy(dx?x:0,dy?y:0);from=[e.clientX,e.clientY]};
+  b.onpointerup=b.onpointercancel=()=>{from=null};
+  b.onclick=()=>{if(!moved)box.scrollBy({left:dx*box.clientWidth*.75,top:dy*box.clientHeight*.75,behavior:'smooth'});moved=false};
+  return {b,dx,dy}});
+ const place=()=>{const r=box.getBoundingClientRect(),s=getComputedStyle(box),can=v=>v==='auto'||v==='scroll',X=can(s.overflowX)?box.scrollWidth-box.clientWidth:0,Y=can(s.overflowY)?box.scrollHeight-box.clientHeight:0;
+  for(const {b,dx,dy} of all){const left=dx?(dx>0?X-box.scrollLeft:box.scrollLeft):dy>0?Y-box.scrollTop:box.scrollTop,on=r.width>0&&left>16;b.hidden=!on;b.style.display=on?'grid':'none';
+   if(on){b.style.left=(dx?dx>0?r.right-40:r.left+40:r.left+r.width/2)+'px';b.style.top=(dy?dy>0?r.bottom-42:r.top+42:r.top+r.height/2)+'px'}}};
+ box.addEventListener('scroll',place,{passive:true});addEventListener('resize',place);new ResizeObserver(place).observe(box);new MutationObserver(()=>requestAnimationFrame(place)).observe(box,{childList:true});place()};
+scrollArrows($('cards'),8);
 for(const x of['contextmenu','gesturestart','dblclick'])document.addEventListener(x,e=>e.preventDefault());
 $('deco').innerHTML=[0,1,2,3,5,6,7,8].map(i=>marker(INK[i][1])).join('');mute();title();
 // full screen: browsers only allow it after a tap, so the first tap on the start screen or picture menu asks for it
