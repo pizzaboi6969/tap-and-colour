@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Doodle Dots</title>
-<meta name="claude:search" content="Doodle Dots is a drawing and colouring game for young children. A start screen with a Play button leads to a scrolling menu of 33 pictures: animals such as a turtle, cat, lion and owl, vehicles, food, a page of fruits, a page of shapes and more. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds, praise pop-ups and confetti. Also known as a dot tracing and coloring book app.">
+<meta name="claude:search" content="Doodle Dots is a drawing and colouring game for young children. A start screen with a Play button leads to a scrolling menu of 100 pictures: animals such as a turtle, cat, lion and owl, vehicles, food, a page of fruits, a page of shapes and more. A big pen traces dotted outlines while the screen is held, then the child colours one highlighted section at a time. The pen stays inside the lines, each section offers three colour squares, and a checkmark finishes a section that is mostly done. White page, bold black outlines, chunky pens, sounds, praise pop-ups and confetti. Also known as a dot tracing and coloring book app.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Doodle Dots"><meta name="theme-color" content="#38b6ee">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap">
@@ -137,7 +137,8 @@ const AUTO_DONE=.97;     // part coloured that finishes the section by itself
 // ---- The pictures are in pictures.js (INK, PICS and BIG come from there)
 const three=e=>e.dataset.k.split(',').map(Number); // a part's three colours
 const TALL=480; // the paper is 400 wide and this tall
-const names=Object.keys(PICS), svg=n=>`<svg viewBox="0 0 400 ${TALL}" aria-hidden="true">${PICS[n]}</svg>`;
+// menu order: animals, objects and earlier pictures take turns, so every screenful is a mix
+const all0=Object.keys(PICS),groups0=[all0.slice(0,33),all0.slice(33,64),all0.slice(64)],names=[...Array(36)].flatMap((_,i)=>groups0.map(g=>g[i]).filter(Boolean)), svg=n=>`<svg viewBox="0 0 400 ${TALL}" aria-hidden="true">${PICS[n]}</svg>`;
 const marker=c=>`<svg viewBox="0 0 60 150"><path d="M22 28 Q25 6 30 3 Q35 6 38 28Z" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M16 42 Q16 27 22 27 H38 Q44 27 44 42Z" fill="#1b1b2b"/><rect x="6" y="41" width="48" height="106" rx="7" fill="${c}" stroke="#1b1b2b" stroke-width="3"/><path d="M36 43 H50 V145 H36Z" fill="#fff" opacity=".25"/><circle class="cap" cx="30" cy="62" r="8" fill="none"/></svg>`;
 // the big pen he holds: tip at the top, body running off the bottom of the screen
 const pen=(tip,a,b,c)=>{const band=y=>`<rect x="4" y="${y}" width="76" height="118" rx="16" fill="${a}"/><path d="M58 ${y} H64 Q80 ${y} 80 ${y+16} V${y+102} Q80 ${y+118} 64 ${y+118} H58Z" fill="${b}"/><rect x="14" y="${y+12}" width="11" height="94" rx="5.500" fill="${c}"/>`;
